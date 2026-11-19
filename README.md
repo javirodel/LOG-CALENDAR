@@ -71,6 +71,8 @@ Los eventos se crean desde una ventana modal.
 - Si la asignatura aún no existe, se puede crear desde el mismo modal del evento.
 - Cada evento tiene un color editable desde el mismo formulario. Al editar un evento, se conserva su color personalizado; si todavía no tiene uno, se propone automáticamente el color predefinido de su categoría.
 
+La tarjeta de motivación diaria cambia según el día ordinal del año y dispone de un catálogo de 366 entradas. Muestra el autor y su ámbito, y al pulsarla abre el contexto temporal, una biografía breve y sus aportaciones principales.
+
 ---
 
 ## Tracker de Rutinas y Hábitos (`📋 Tracker`)

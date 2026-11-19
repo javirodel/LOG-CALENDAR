@@ -11,11 +11,20 @@ function renderCalendar() {
 
   const density = App.State.state?.settings?.calendarDensity || "standard";
   const palette = App.State.state?.settings?.heatmapPalette || "emerald";
+  const monthsView = App.State.state?.settings?.calendarMonthsView === 1 ? 1 : 2;
+
   const calendarPane = document.querySelector(".calendar-pane");
-  if (calendarPane) calendarPane.setAttribute("data-density", density);
+  if (calendarPane) {
+    calendarPane.setAttribute("data-density", density);
+    calendarPane.setAttribute("data-months-view", String(monthsView));
+  }
+  if (App.Constants.monthsEl) {
+    App.Constants.monthsEl.setAttribute("data-months-view", String(monthsView));
+  }
   document.documentElement.setAttribute("data-heatmap-palette", palette);
 
-  const months = [0, 1].map((offset) => {
+  const offsets = monthsView === 1 ? [0] : [0, 1];
+  const months = offsets.map((offset) => {
     const date = App.Utils.addMonths(App.State.visibleMonth, offset);
     return {
       year: date.getFullYear(),
@@ -67,23 +76,48 @@ function renderCalendar() {
 }
 
 function renderCalendarNavigation() {
+  const monthsView = App.State.state?.settings?.calendarMonthsView === 1 ? 1 : 2;
   const visibleStart = App.Utils.toDateKey(App.Utils.startOfMonth(App.State.visibleMonth));
-  const visibleEnd = App.Utils.toDateKey(App.Utils.endOfMonth(App.Utils.addMonths(App.State.visibleMonth, 1)));
   const firstLabel = App.Utils.getMonthLabel(App.State.visibleMonth);
-  const secondLabel = App.Utils.getMonthLabel(App.Utils.addMonths(App.State.visibleMonth, 1));
-  App.Constants.visibleRangeLabelEl.textContent = App.I18n?.text(
-    `Mostrando ${firstLabel.toLowerCase()} y ${secondLabel.toLowerCase()}.`,
-    `Showing ${firstLabel.toLowerCase()} and ${secondLabel.toLowerCase()}.`
-  );
-  App.Constants.visibleMonthPairTitleEl.textContent = `${firstLabel} · ${secondLabel}`;
-  App.Constants.prevMonthsBtn.title = App.I18n?.text(
-    visibleStart <= getCalendarStart() ? "Precargar meses anteriores" : "Ver dos meses anteriores",
-    visibleStart <= getCalendarStart() ? "Preload previous months" : "View previous two months"
-  );
-  App.Constants.nextMonthsBtn.title = App.I18n?.text(
-    visibleEnd >= getCalendarEnd() ? "Precargar meses siguientes" : "Ver dos meses siguientes",
-    visibleEnd >= getCalendarEnd() ? "Preload next months" : "View next two months"
-  );
+
+  if (monthsView === 1) {
+    const visibleEnd = App.Utils.toDateKey(App.Utils.endOfMonth(App.State.visibleMonth));
+    const year = App.State.visibleMonth.getFullYear();
+    App.Constants.visibleRangeLabelEl.textContent = App.I18n?.text(
+      `Mostrando ${firstLabel.toLowerCase()} ${year}.`,
+      `Showing ${firstLabel.toLowerCase()} ${year}.`
+    );
+    App.Constants.visibleMonthPairTitleEl.textContent = `${firstLabel} ${year}`;
+    App.Constants.prevMonthsBtn.title = App.I18n?.text(
+      visibleStart <= getCalendarStart() ? "Precargar meses anteriores" : "Ver mes anterior",
+      visibleStart <= getCalendarStart() ? "Preload previous months" : "View previous month"
+    );
+    App.Constants.nextMonthsBtn.title = App.I18n?.text(
+      visibleEnd >= getCalendarEnd() ? "Precargar meses siguientes" : "Ver mes siguiente",
+      visibleEnd >= getCalendarEnd() ? "Preload next months" : "View next month"
+    );
+  } else {
+    const secondMonth = App.Utils.addMonths(App.State.visibleMonth, 1);
+    const visibleEnd = App.Utils.toDateKey(App.Utils.endOfMonth(secondMonth));
+    const secondLabel = App.Utils.getMonthLabel(secondMonth);
+    const y1 = App.State.visibleMonth.getFullYear();
+    const y2 = secondMonth.getFullYear();
+    const titleText = y1 === y2 ? `${firstLabel} · ${secondLabel}` : `${firstLabel} ${y1} · ${secondLabel} ${y2}`;
+
+    App.Constants.visibleRangeLabelEl.textContent = App.I18n?.text(
+      `Mostrando ${firstLabel.toLowerCase()} y ${secondLabel.toLowerCase()}.`,
+      `Showing ${firstLabel.toLowerCase()} and ${secondLabel.toLowerCase()}.`
+    );
+    App.Constants.visibleMonthPairTitleEl.textContent = titleText;
+    App.Constants.prevMonthsBtn.title = App.I18n?.text(
+      visibleStart <= getCalendarStart() ? "Precargar meses anteriores" : "Ver mes anterior",
+      visibleStart <= getCalendarStart() ? "Preload previous months" : "View previous month"
+    );
+    App.Constants.nextMonthsBtn.title = App.I18n?.text(
+      visibleEnd >= getCalendarEnd() ? "Precargar meses siguientes" : "Ver mes siguiente",
+      visibleEnd >= getCalendarEnd() ? "Preload next months" : "View next month"
+    );
+  }
 }
 
 function moveVisibleMonths(offset) {
@@ -93,7 +127,9 @@ function moveVisibleMonths(offset) {
     return;
   }
 
-  if (offset > 0 && App.Utils.toDateKey(App.Utils.endOfMonth(App.Utils.addMonths(target, 1))) > getCalendarEnd()) {
+  const monthsView = App.State.state?.settings?.calendarMonthsView === 1 ? 1 : 2;
+  const lastTargetMonth = monthsView === 1 ? target : App.Utils.addMonths(target, 1);
+  if (offset > 0 && App.Utils.toDateKey(App.Utils.endOfMonth(lastTargetMonth)) > getCalendarEnd()) {
     App.Settings.openRangeEntry("next");
     return;
   }
@@ -242,7 +278,25 @@ function getInitialSelectedDate() {
 }
 
 function getInitialVisibleMonth() {
-  return App.Utils.startOfMonth(App.Utils.parseKey(App.State.selectedDate));
+  const selectedDateKey = App.State.selectedDate || App.Utils.getTodayDateKey();
+  const selectedDate = App.Utils.parseKey(selectedDateKey);
+  const currentMonthStart = App.Utils.startOfMonth(selectedDate);
+  const monthsView = App.State.state?.settings?.calendarMonthsView === 1 ? 1 : 2;
+
+  if (monthsView === 1) {
+    return currentMonthStart;
+  }
+
+  // En vista de 2 meses:
+  // Solo debe cambiar cuando los dos meses (izq y der) estén completos.
+  // Colocamos el mes anterior (ya finalizado y con historial de estudio) a la izquierda,
+  // y el mes actual (en curso) a la derecha, para que el mes derecho nunca
+  // quede vacío en el futuro ni se limpie la vista al comenzar el mes.
+  const prevMonthStart = App.Utils.addMonths(currentMonthStart, -1);
+  if (App.Utils.toDateKey(prevMonthStart) >= getCalendarStart()) {
+    return prevMonthStart;
+  }
+  return currentMonthStart;
 }
 
 function getCalendarStart() {

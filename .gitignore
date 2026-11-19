@@ -15,6 +15,7 @@ Thumbs.db
 !npm-shrinkwrap.json
 !yarn.lock
 !pnpm-lock.yaml
+!assets/version.json
 
 # Secretos y variables de entorno
 .env
@@ -47,3 +48,6 @@ temp/
 /GUIA_IA.md
 /seguridad.md
 MDs/
+
+# Teamwork agent traces
+.agents/

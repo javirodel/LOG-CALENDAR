@@ -82,6 +82,40 @@
     systemMediaQueryAttached = true;
   }
 
+  function applyDynamicContrast(accentColor) {
+    const accent = accentColor || App.State?.state?.settings?.profile?.accentColor || "#0f766e";
+    const rgb = (App.Utils?.hexToRgb ? App.Utils.hexToRgb(accent) : null) || { r: 15, g: 118, b: 110 };
+    const currentTheme = getCurrentTheme();
+    const isDarkLike = currentTheme === "dark" || currentTheme === "oled";
+
+    const accentText = (App.Utils?.getContrastTextColor ? App.Utils.getContrastTextColor(accent) : (isDarkLike ? "#ffffff" : "#0f172a"));
+    const accentDark = isDarkLike
+      ? (App.Utils?.lightenColor ? App.Utils.lightenColor(accent, 0.35) : accent)
+      : (App.Utils?.darkenColor ? App.Utils.darkenColor(accent, 0.22) : accent);
+    const accentSoft = App.Utils?.hexToSoftBackground ? App.Utils.hexToSoftBackground(accent) : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
+
+    const accentContrast = isDarkLike
+      ? (App.Utils?.lightenColor ? App.Utils.lightenColor(accent, 0.28) : accent)
+      : (App.Utils?.darkenColor ? App.Utils.darkenColor(accent, 0.25) : accent);
+
+    let mutedBorderAlpha = 0.24;
+    if (currentTheme === "oled") mutedBorderAlpha = 0.42;
+    else if (currentTheme === "dark") mutedBorderAlpha = 0.36;
+    else if (currentTheme === "sepia") mutedBorderAlpha = 0.30;
+    const accentMutedBorder = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${mutedBorderAlpha})`;
+
+    if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--accent-rgb", `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+      document.documentElement.style.setProperty("--accent-text", accentText);
+      document.documentElement.style.setProperty("--accent-contrast", accentContrast);
+      document.documentElement.style.setProperty("--accent-muted-border", accentMutedBorder);
+      document.documentElement.style.setProperty("--accent-border", accentMutedBorder);
+      document.documentElement.style.setProperty("--accent-dark", accentDark);
+      document.documentElement.style.setProperty("--accent-soft", accentSoft);
+    }
+  }
+
   function setTheme(themeName) {
     const validThemes = ["system", "light", "dark", "oled", "sepia"];
     const target = validThemes.includes(themeName) ? themeName : "light";
@@ -108,6 +142,7 @@
     syncThemeControls(target);
     updateThemeMetaColor(effective);
 
+    applyDynamicContrast();
     triggerThemeRerender();
   }
 
@@ -169,6 +204,7 @@
     setTheme: { get: () => setTheme, set: (v) => setTheme = v, enumerable: true },
     toggleDarkMode: { get: () => toggleDarkMode, set: (v) => toggleDarkMode = v, enumerable: true },
     syncDarkModeToggles: { get: () => syncThemeControls, set: (v) => syncThemeControls = v, enumerable: true },
-    initDarkMode: { get: () => initDarkMode, set: (v) => initDarkMode = v, enumerable: true }
+    initDarkMode: { get: () => initDarkMode, set: (v) => initDarkMode = v, enumerable: true },
+    applyDynamicContrast: { get: () => applyDynamicContrast, set: (v) => applyDynamicContrast = v, enumerable: true }
   });
 })();

@@ -248,11 +248,19 @@
               </div>
             </div>
 
-            <!-- CITA MOTIVACIONAL DETERMINISTA -->
-            <div class="daily-quote-card" id="dailyQuoteCard" style="display: none;">
+            <!-- CITA MOTIVACIONAL DETERMINISTA Y ENFOQUE SEMANAL -->
+            <button class="daily-quote-card" id="dailyQuoteCard" type="button" style="display: none;" aria-haspopup="dialog" aria-label="Cita diaria y enfoque semanal">
+              <div class="daily-quote-pill" id="dailyQuoteCardPill">
+                <span class="quote-pill-week" id="dailyQuoteCardWeek">Semana 1</span>
+                <span class="quote-pill-sep">·</span>
+                <span class="quote-pill-title" id="dailyQuoteCardDynamicTitle">Enfoque</span>
+              </div>
               <p class="quote-text" id="dailyQuoteText"></p>
-              <small class="quote-author" id="dailyQuoteAuthor"></small>
-            </div>
+              <div class="daily-quote-card-footer">
+                <small class="quote-author" id="dailyQuoteAuthor"></small>
+                <span class="quote-more-hint" id="dailyQuoteMoreHint" data-i18n="calendar.viewFocusGuide">Ver enfoque y detalles →</span>
+              </div>
+            </button>
 
             <div class="notice-list" id="noticeList"></div>
 
@@ -466,11 +474,14 @@
                 </div>
               </div>
 
+              <!-- BANNER NOVEDAD WRAPPED MENSUAL (ACTIVO DÍAS 1-5 DEL MES) -->
+              <div id="profileMonthlyWrappedBanner" class="wrapped-novelty-banner" style="display: none;"></div>
+
               <!-- CONTENEDOR PRINCIPAL: SUBMENÚ DOCK LATERAL + ÁREA DE CONTENIDO -->
               <div class="profile-dashboard-split">
                 <!-- DOCK LATERAL DE PERFIL (SOLO PRESENTE EN LA VISTA DE PERFIL) -->
                 <aside class="profile-lateral-dock" id="profileLateralDock" aria-label="Navegación de perfil">
-                  <!-- NIVEL 1: NAVEGACIÓN PRINCIPAL (AJUSTES VS INFORME) -->
+                  <!-- NIVEL 1: NAVEGACIÓN PRINCIPAL (AJUSTES VS INFORME VS WRAPPED) -->
                   <div class="profile-dock-level" id="profileDockLevel1">
                     <button type="button" class="profile-dock-tab active" id="profileDockBtnSettings" data-level1-tab="settings" title="Configuración & Ajustes">
                       <span class="dock-tab-icon">⚙️</span>
@@ -479,6 +490,10 @@
                     <button type="button" class="profile-dock-tab" id="profileDockBtnStats" data-level1-tab="stats" title="Informe Avanzado">
                       <span class="dock-tab-icon">📊</span>
                       <span class="dock-tab-text" data-i18n="profile.tabReport">Informe</span>
+                    </button>
+                    <button type="button" class="profile-dock-tab" id="profileDockBtnWrapped" data-level1-tab="wrapped" title="Historial Wrapped">
+                      <span class="dock-tab-icon">✨</span>
+                      <span class="dock-tab-text" data-i18n="profile.tabWrapped">Wrapped</span>
                     </button>
                   </div>
 
@@ -644,6 +659,18 @@
                               <option value="compact" data-i18n="settings.densityCompact">Compacta (Celdas reducidas)</option>
                               <option value="standard" selected data-i18n="settings.densityStandard">Estándar (Equilibrada)</option>
                               <option value="spacious" data-i18n="settings.densitySpacious">Espaciosa (Celdas amplias)</option>
+                            </select>
+                          </div>
+
+                          <!-- Visualización de Meses del Calendario -->
+                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                            <div>
+                              <span style="display: block;" data-i18n="settings.calendarMonthsViewLabel">🗓️ Visualización de meses</span>
+                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.calendarMonthsViewHelp">Muestra dos meses (izq. y der.) o un solo mes.</small>
+                            </div>
+                            <select id="calendarMonthsViewSelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                              <option value="2" selected data-i18n="settings.monthsViewDouble">2 meses (Izq. y Der.)</option>
+                              <option value="1" data-i18n="settings.monthsViewSingle">1 mes (Un solo mes)</option>
                             </select>
                           </div>
                         </div>
@@ -897,7 +924,7 @@
                         <div class="about-version-banner">
                           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <strong>LOG of Growth</strong>
-                            <span class="about-version-tag" data-i18n="settings.versionTag">Versión 4.0.8</span>
+                            <span class="about-version-tag" data-i18n="settings.versionTag">Versión 4.2.0</span>
                             <span id="aboutVersionStatusBadge" class="version-status-badge badge-up-to-date" data-i18n="settings.versionUpToDate">✓ Al día</span>
                             <span id="pwaInstalledBadge" class="pwa-installed-badge" style="display: none;" data-i18n="settings.pwaInstalledText">✓ Modo app activo</span>
                           </div>
@@ -931,6 +958,13 @@
                   <div id="profileStatsSection" class="profile-subpane" style="display: none;">
                     <div class="insights-dashboard" id="insightsDashboardContainer">
                       <!-- Rendered dynamically by App.Insights -->
+                    </div>
+                  </div>
+
+                  <!-- SUB-PANEL 3: HISTORIAL & ALMACÉN DE WRAPPEDS MENSUALES -->
+                  <div id="profileWrappedSection" class="profile-subpane" style="display: none;">
+                    <div class="wrapped-archive-container" id="wrappedArchiveContainer">
+                      <!-- Rendered dynamically by App.Wrapped -->
                     </div>
                   </div>
                 </div>
@@ -1116,9 +1150,83 @@
             <p class="eyebrow" data-i18n="stats.mainStats">Estadísticas principales</p>
             <h2 id="metricDetailsTitle">Detalle de estadística</h2>
           </div>
+
           <button class="icon-button" id="metricDetailsCloseBtn" type="button" aria-label="Cerrar">×</button>
         </div>
         <div id="metricDetailsContent" class="metric-details-content"></div>
+      </section>
+    </div>
+
+    <div class="entry-modal" id="dailyQuoteDetailsModal" hidden>
+      <div class="entry-backdrop" data-close-daily-quote></div>
+      <section class="entry-dialog daily-quote-details-dialog" role="dialog" aria-modal="true" aria-labelledby="dailyQuoteDetailsTitle">
+        <div class="settings-head">
+          <div>
+            <p class="eyebrow" id="dailyQuoteDetailsEyebrow" data-i18n="calendar.quoteModalEyebrow">Motivación y Reto Semanal</p>
+            <h2 id="dailyQuoteDetailsTitle" data-i18n="calendar.quoteModalTitle">Inspiración y Enfoque</h2>
+          </div>
+          <button class="icon-button" id="dailyQuoteDetailsCloseBtn" type="button" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="quote-modal-tabs" role="tablist" aria-label="Pestañas de motivación y dinámica">
+          <button class="quote-modal-tab-btn active" id="quoteTabBtnQuote" type="button" role="tab" aria-selected="true" aria-controls="quoteTabPanelQuote" data-i18n="calendar.tabQuoteAuthor">Cita y autor</button>
+          <button class="quote-modal-tab-btn" id="quoteTabBtnDynamic" type="button" role="tab" aria-selected="false" aria-controls="quoteTabPanelDynamic" data-i18n="calendar.tabWeeklyFocus">Dinámica de la semana</button>
+        </div>
+
+        <!-- TAB 1: Cita y Autor -->
+        <div class="quote-modal-panel daily-quote-details-content active" id="quoteTabPanelQuote" role="tabpanel" aria-labelledby="quoteTabBtnQuote">
+          <blockquote id="dailyQuoteDetailsText"></blockquote>
+          <p class="daily-quote-details-author" id="dailyQuoteDetailsAuthor"></p>
+
+          <div class="quote-reflection-card">
+            <strong class="quote-reflection-label" data-i18n="calendar.quoteReflection">¿Qué nos enseña esta reflexión?</strong>
+            <p class="quote-reflection-text" id="dailyQuoteDetailsReflection"></p>
+          </div>
+
+          <div class="daily-quote-details-meta">
+            <p><strong data-i18n="calendar.quoteSaid">Cuándo / contexto</strong><span id="dailyQuoteDetailsPeriod"></span></p>
+            <p><strong data-i18n="calendar.quoteAbout">Sobre la persona</strong><span id="dailyQuoteDetailsBio"></span></p>
+            <p><strong data-i18n="calendar.quoteWork">Aportaciones destacadas</strong><span id="dailyQuoteDetailsWorks"></span></p>
+          </div>
+        </div>
+
+        <!-- TAB 2: Dinámica de la Semana -->
+        <div class="quote-modal-panel daily-quote-dynamic-panel" id="quoteTabPanelDynamic" role="tabpanel" aria-labelledby="quoteTabBtnDynamic" hidden>
+          <div class="dynamic-hero-banner">
+            <div class="dynamic-badges">
+              <span class="dynamic-badge-week" id="dailyQuoteDynamicWeek">Semana 1</span>
+              <span class="dynamic-badge-category" id="dailyQuoteDynamicCategory">Cimientos y Claridad</span>
+            </div>
+            <h3 class="dynamic-hero-title" id="dailyQuoteDynamicTitle">Arranque con Intención</h3>
+            <p class="dynamic-hero-summary" id="dailyQuoteDynamicSummary"></p>
+          </div>
+
+          <div class="dynamic-sections-grid">
+            <div class="dynamic-section-card">
+              <div class="dynamic-section-header">
+                <span class="dynamic-section-icon">🧠</span>
+                <h4 data-i18n="calendar.whyItMattersLabel">¿Por qué importa esta semana?</h4>
+              </div>
+              <p class="dynamic-why-text" id="dailyQuoteDynamicWhy"></p>
+            </div>
+
+            <div class="dynamic-section-card">
+              <div class="dynamic-section-header">
+                <span class="dynamic-section-icon">⚡</span>
+                <h4 data-i18n="calendar.howToApplyLabel">Pasos prácticos para tu estudio y hábitos</h4>
+              </div>
+              <ol class="dynamic-steps-list" id="dailyQuoteDynamicHow"></ol>
+            </div>
+
+            <div class="dynamic-section-card">
+              <div class="dynamic-section-header">
+                <span class="dynamic-section-icon">🔍</span>
+                <h4 data-i18n="calendar.reflectionQuestionsLabel">Preguntas de auto-reflexión</h4>
+              </div>
+              <ul class="dynamic-questions-list" id="dailyQuoteDynamicReflect"></ul>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -1600,6 +1708,35 @@
       </section>
     </div>
 
+    <!-- MODAL EXPERIENCIA SPOTIFY WRAPPED MENSUAL -->
+    <div id="monthlyWrappedModal" class="wrapped-modal-overlay" style="display: none;" role="dialog" aria-modal="true" aria-label="Wrapped Mensual">
+      <div class="wrapped-modal-card">
+        <!-- Top Story Progress Bar -->
+        <div class="wrapped-progress-bar" id="wrappedProgressBar"></div>
+
+        <!-- Top Controls: Month Badge & Close Button -->
+        <div class="wrapped-top-controls">
+          <div class="wrapped-header-badge" id="wrappedHeaderBadge">
+            <span class="wrapped-sparkle">✨</span>
+            <span id="wrappedHeaderMonth">Octubre 2026</span>
+          </div>
+          <button type="button" class="wrapped-close-btn" id="wrappedCloseBtn" aria-label="Cerrar Wrapped">✕</button>
+        </div>
+
+        <!-- Slide Stage Area -->
+        <div class="wrapped-slide-stage" id="wrappedSlideStage">
+          <!-- Slide contents injected dynamically by App.Wrapped -->
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="wrapped-bottom-controls">
+          <button type="button" class="wrapped-nav-btn prev" id="wrappedPrevBtn" aria-label="Slide anterior">‹ Anterior</button>
+          <div class="wrapped-slide-counter" id="wrappedSlideCounter">1 / 7</div>
+          <button type="button" class="wrapped-nav-btn next" id="wrappedNextBtn" aria-label="Slide siguiente">Siguiente ›</button>
+        </div>
+      </div>
+    </div>
+
     <!-- DOCK FLOTANTE APPLE LIQUID GLASS -->
     <div class="liquid-glass-dock" role="navigation" aria-label="Navegación principal">
       <div class="dock-segment tabs-segment" role="tablist">
@@ -1646,6 +1783,7 @@
   <script src="js/ui/theme.js"></script>
   <script src="js/ui/dock.js"></script>
   <script src="js/ui/day-panel.js"></script>
+  <script src="js/features/wrapped.js"></script>
   <script src="js/main.js"></script>
 </body>
 

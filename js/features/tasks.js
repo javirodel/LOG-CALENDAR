@@ -95,6 +95,7 @@ function normalizeState(candidate) {
       hobbiesLabelSingular: typeof candidate.settings.hobbiesLabelSingular === "string" && candidate.settings.hobbiesLabelSingular.trim() ? candidate.settings.hobbiesLabelSingular.trim() : "Hobby",
       timeEntryMode: candidate.settings.timeEntryMode === "hours-minutes" ? "hours-minutes" : "decimal",
       timeAdditionsEnabled: candidate.settings.timeAdditionsEnabled !== false,
+      calendarMonthsView: candidate.settings.calendarMonthsView === 1 ? 1 : 2,
       invertTrackpadSwipe: Boolean(candidate.settings.invertTrackpadSwipe),
       subjectDifficulty: {
         ...normalized.settings.subjectDifficulty,

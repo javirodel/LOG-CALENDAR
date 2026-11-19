@@ -47,8 +47,24 @@ function renderDailyQuote() {
   }
   const textEl = document.getElementById("dailyQuoteText");
   const authorEl = document.getElementById("dailyQuoteAuthor");
+  const weekEl = document.getElementById("dailyQuoteCardWeek");
+  const dynamicTitleEl = document.getElementById("dailyQuoteCardDynamicTitle");
+
   if (textEl) textEl.textContent = `“${quote.text}”`;
-  if (authorEl) authorEl.textContent = `— ${quote.author}`;
+  if (authorEl) authorEl.textContent = `— ${quote.author} · ${quote.role}`;
+
+  if (quote.weeklyDynamic) {
+    const lang = App.I18n?.getCurrentLanguage?.() || "es";
+    const weekLabel = lang === "en" ? `Week ${quote.weeklyDynamic.week}` : `Semana ${quote.weeklyDynamic.week}`;
+    if (weekEl) weekEl.textContent = weekLabel;
+    if (dynamicTitleEl) {
+      dynamicTitleEl.textContent = quote.weeklyDynamic.title;
+      dynamicTitleEl.title = `${weekLabel} · ${quote.weeklyDynamic.title}`;
+    }
+    quoteCard.dataset.quoteWeek = String(quote.weeklyDynamic.week);
+  }
+
+  quoteCard.dataset.quoteDay = String(quote.dayOfYear);
   quoteCard.style.display = "flex";
 }
 

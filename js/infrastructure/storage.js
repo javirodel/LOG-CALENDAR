@@ -748,6 +748,7 @@
         theme: "light",
         heatmapPalette: "sync",
         calendarDensity: "standard",
+        calendarMonthsView: 2,
         soundFeedbackEnabled: false,
         showDailyQuote: true,
         subjectDifficulty: App.Tasks && typeof App.Tasks.getDefaultDifficultyMap === "function"
@@ -767,7 +768,9 @@
       customEventCategories: {},
       checklistTasks: [],
       routineTracker: {
-        habits: App.Tracker.getDefaultRoutineHabits(),
+        habits: App.Tracker && typeof App.Tracker.getDefaultRoutineHabits === "function"
+          ? App.Tracker.getDefaultRoutineHabits()
+          : [],
         monthlyChecks: {},
         hiddenHistoryMonths: []
       },
@@ -851,6 +854,7 @@
         invertTrackpadSwipe: false,
         trackpadSensitivity: "medium",
         language: "es",
+        calendarMonthsView: 2,
         dailyGoal: 4,
         subjectDifficulty: {
           "Matemáticas Básicas": 3,
@@ -973,7 +977,7 @@
 
     const payload = {
       exportedAt: new Date().toISOString(),
-      version: `v${App.Constants?.APP_VERSION || "4.0.8"}`,
+      version: `v${App.Constants?.APP_VERSION || "4.1.0"}`,
       activeProfile: currentProfile,
       profilesManifest: profiles,
       range: { start: App.Calendar.getCalendarStart(), end: App.Calendar.getCalendarEnd() },

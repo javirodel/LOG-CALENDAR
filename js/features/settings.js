@@ -353,21 +353,51 @@ function renderAvatarGallery() {
 }
 
 function applyProfile() {
-  const profile = App.State.state.settings.profile;
-  const rgb = App.Utils.hexToRgb(profile.accentColor);
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  document.documentElement.style.setProperty("--accent", profile.accentColor);
-  if (rgb) document.documentElement.style.setProperty("--accent-rgb", `${rgb.r}, ${rgb.g}, ${rgb.b}`);
-  // In dark mode, lighten the accent; in light mode, darken it
-  document.documentElement.style.setProperty("--accent-dark", isDark ? App.Utils.lightenColor(profile.accentColor, 0.35) : App.Utils.darkenColor(profile.accentColor, 0.22));
-  document.documentElement.style.setProperty("--accent-soft", isDark && rgb ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)` : App.Utils.hexToSoftBackground(profile.accentColor));
-  document.documentElement.style.setProperty("--level-1", App.Stats.getIntensityColor(profile.intensityLevels[0]));
-  document.documentElement.style.setProperty("--level-2", App.Stats.getIntensityColor(profile.intensityLevels[1]));
-  document.documentElement.style.setProperty("--level-3", App.Stats.getIntensityColor(profile.intensityLevels[2]));
-  document.documentElement.style.setProperty("--level-4", App.Stats.getIntensityColor(profile.intensityLevels[3]));
-  App.Constants.calendarTitleEl.textContent = "LOG CALENDAR";
-  App.Constants.calendarSubtitleEl.textContent = "LOG is LOG of Growth";
-  App.Constants.calendarSubtitleEl.hidden = false;
+  const profile = App.State?.state?.settings?.profile || {};
+  const accent = profile.accentColor || "#0f766e";
+  const rgb = (App.Utils?.hexToRgb ? App.Utils.hexToRgb(accent) : null) || { r: 15, g: 118, b: 110 };
+  const currentTheme = (typeof document !== "undefined" && document.documentElement?.getAttribute("data-theme")) || "light";
+  const isDarkLike = App.Utils?.isDarkMode ? App.Utils.isDarkMode() : (currentTheme === "dark" || currentTheme === "oled");
+
+  const accentText = App.Utils?.getContrastTextColor ? App.Utils.getContrastTextColor(accent) : (isDarkLike ? "#ffffff" : "#0f172a");
+  const accentDark = isDarkLike
+    ? (App.Utils?.lightenColor ? App.Utils.lightenColor(accent, 0.35) : accent)
+    : (App.Utils?.darkenColor ? App.Utils.darkenColor(accent, 0.22) : accent);
+  const accentSoft = App.Utils?.hexToSoftBackground ? App.Utils.hexToSoftBackground(accent) : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.15)`;
+
+  const accentContrast = isDarkLike
+    ? (App.Utils?.lightenColor ? App.Utils.lightenColor(accent, 0.28) : accent)
+    : (App.Utils?.darkenColor ? App.Utils.darkenColor(accent, 0.25) : accent);
+
+  let mutedBorderAlpha = 0.24;
+  if (currentTheme === "oled") mutedBorderAlpha = 0.42;
+  else if (currentTheme === "dark") mutedBorderAlpha = 0.36;
+  else if (currentTheme === "sepia") mutedBorderAlpha = 0.30;
+  const accentMutedBorder = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${mutedBorderAlpha})`;
+
+  if (typeof document !== "undefined" && document.documentElement) {
+    document.documentElement.style.setProperty("--accent", accent);
+    document.documentElement.style.setProperty("--accent-rgb", `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+    document.documentElement.style.setProperty("--accent-text", accentText);
+    document.documentElement.style.setProperty("--accent-contrast", accentContrast);
+    document.documentElement.style.setProperty("--accent-muted-border", accentMutedBorder);
+    document.documentElement.style.setProperty("--accent-border", accentMutedBorder);
+    document.documentElement.style.setProperty("--accent-dark", accentDark);
+    document.documentElement.style.setProperty("--accent-soft", accentSoft);
+
+    if (profile.intensityLevels && App.Stats && typeof App.Stats.getIntensityColor === "function") {
+      document.documentElement.style.setProperty("--level-1", App.Stats.getIntensityColor(profile.intensityLevels[0]));
+      document.documentElement.style.setProperty("--level-2", App.Stats.getIntensityColor(profile.intensityLevels[1]));
+      document.documentElement.style.setProperty("--level-3", App.Stats.getIntensityColor(profile.intensityLevels[2]));
+      document.documentElement.style.setProperty("--level-4", App.Stats.getIntensityColor(profile.intensityLevels[3]));
+    }
+  }
+
+  if (App.Constants?.calendarTitleEl) App.Constants.calendarTitleEl.textContent = "LOG CALENDAR";
+  if (App.Constants?.calendarSubtitleEl) {
+    App.Constants.calendarSubtitleEl.textContent = "LOG is LOG of Growth";
+    App.Constants.calendarSubtitleEl.hidden = false;
+  }
   updateDockProfileAvatar();
   updateHeroProfileAvatar();
 }
@@ -443,6 +473,9 @@ function renderSettings() {
   renderGoalsSettings();
   updateStorageStatusUI();
   App.Periods.populateStatsPeriodSelect();
+  if (App.Wrapped && typeof App.Wrapped.renderNoveltyBanner === "function") {
+    App.Wrapped.renderNoveltyBanner();
+  }
 }
 
 function renderSubjectsSettings() {
@@ -796,37 +829,46 @@ function showDockLevel(level) {
   const dockLevelStats = document.getElementById("profileDockLevelStats");
   const settingsSec = document.getElementById("profileSettingsSection");
   const statsSec = document.getElementById("profileStatsSection");
+  const wrappedSec = document.getElementById("profileWrappedSection");
+
+  const btnSettings = document.getElementById("profileDockBtnSettings");
+  const btnStats = document.getElementById("profileDockBtnStats");
+  const btnWrapped = document.getElementById("profileDockBtnWrapped");
+  if (btnSettings) btnSettings.classList.toggle("active", level === "settings");
+  if (btnStats) btnStats.classList.toggle("active", level === "stats");
+  if (btnWrapped) btnWrapped.classList.toggle("active", level === "wrapped");
 
   if (level === "settings") {
     if (dockLevel1) dockLevel1.style.display = "none";
     if (dockLevelSettings) dockLevelSettings.style.display = "flex";
     if (dockLevelStats) dockLevelStats.style.display = "none";
-    if (settingsSec) {
-      settingsSec.hidden = false;
-      settingsSec.style.display = "block";
-    }
-    if (statsSec) {
-      statsSec.hidden = true;
-      statsSec.style.display = "none";
-    }
+    if (settingsSec) { settingsSec.hidden = false; settingsSec.style.display = "block"; }
+    if (statsSec) { statsSec.hidden = true; statsSec.style.display = "none"; }
+    if (wrappedSec) { wrappedSec.hidden = true; wrappedSec.style.display = "none"; }
     renderSettings();
   } else if (level === "stats") {
     if (dockLevel1) dockLevel1.style.display = "none";
     if (dockLevelSettings) dockLevelSettings.style.display = "none";
     if (dockLevelStats) dockLevelStats.style.display = "flex";
-    if (settingsSec) {
-      settingsSec.hidden = true;
-      settingsSec.style.display = "none";
-    }
-    if (statsSec) {
-      statsSec.hidden = false;
-      statsSec.style.display = "block";
+    if (settingsSec) { settingsSec.hidden = true; settingsSec.style.display = "none"; }
+    if (statsSec) { statsSec.hidden = false; statsSec.style.display = "block"; }
+    if (wrappedSec) { wrappedSec.hidden = true; wrappedSec.style.display = "none"; }
+  } else if (level === "wrapped") {
+    if (dockLevel1) dockLevel1.style.display = "flex";
+    if (dockLevelSettings) dockLevelSettings.style.display = "none";
+    if (dockLevelStats) dockLevelStats.style.display = "none";
+    if (settingsSec) { settingsSec.hidden = true; settingsSec.style.display = "none"; }
+    if (statsSec) { statsSec.hidden = true; statsSec.style.display = "none"; }
+    if (wrappedSec) { wrappedSec.hidden = false; wrappedSec.style.display = "block"; }
+    if (App.Wrapped && typeof App.Wrapped.renderWrappedArchive === "function") {
+      App.Wrapped.renderWrappedArchive();
     }
   } else {
     // level1
     if (dockLevel1) dockLevel1.style.display = "flex";
     if (dockLevelSettings) dockLevelSettings.style.display = "none";
     if (dockLevelStats) dockLevelStats.style.display = "none";
+    if (wrappedSec) { wrappedSec.hidden = true; wrappedSec.style.display = "none"; }
   }
 }
 
@@ -962,6 +1004,10 @@ function renderAppearanceSettings() {
   const densitySelect = document.getElementById("calendarDensitySelect");
   if (densitySelect) {
     densitySelect.value = App.State.state?.settings?.calendarDensity || "standard";
+  }
+  const monthsViewSelect = document.getElementById("calendarMonthsViewSelect");
+  if (monthsViewSelect) {
+    monthsViewSelect.value = String(App.State.state?.settings?.calendarMonthsView || 2);
   }
 
   const soundToggle = document.getElementById("soundFeedbackToggle");
@@ -1245,6 +1291,12 @@ function renderProfileDashboard(targetSubTab = "identity") {
         }
       });
     }
+    const dockBtnWrapped = document.getElementById("profileDockBtnWrapped");
+    if (dockBtnWrapped) {
+      dockBtnWrapped.addEventListener("click", () => {
+        showDockLevel("wrapped");
+      });
+    }
 
     // Back buttons
     const backFromSettings = document.getElementById("profileDockBackFromSettings");
@@ -1380,6 +1432,11 @@ function renderProfileDashboard(targetSubTab = "identity") {
           if (calPane) calPane.setAttribute("data-density", densitySelect.value);
         }
 
+        const monthsViewSelect = document.getElementById("calendarMonthsViewSelect");
+        if (monthsViewSelect) {
+          App.State.state.settings.calendarMonthsView = parseInt(monthsViewSelect.value, 10) === 1 ? 1 : 2;
+        }
+
         const soundToggle = document.getElementById("soundFeedbackToggle");
         if (soundToggle) {
           App.State.state.settings.soundFeedbackEnabled = Boolean(soundToggle.checked);
@@ -1498,6 +1555,18 @@ function renderProfileDashboard(targetSubTab = "identity") {
         const calPane = document.querySelector(".calendar-pane");
         if (calPane) calPane.setAttribute("data-density", e.target.value);
         App.Storage.saveState();
+        App.Calendar.renderCalendar();
+      });
+    }
+
+    const monthsViewSelect = document.getElementById("calendarMonthsViewSelect");
+    if (monthsViewSelect) {
+      monthsViewSelect.addEventListener("change", (e) => {
+        if (!App.State.state.settings) App.State.state.settings = {};
+        const newView = parseInt(e.target.value, 10) === 1 ? 1 : 2;
+        App.State.state.settings.calendarMonthsView = newView;
+        App.Storage.saveState();
+        App.State.visibleMonth = App.Calendar.getInitialVisibleMonth();
         App.Calendar.renderCalendar();
       });
     }
@@ -1663,7 +1732,9 @@ function renderProfileDashboard(targetSubTab = "identity") {
     const tourBtn = document.getElementById("startGuidedTourBtn");
     if (tourBtn) {
       tourBtn.addEventListener("click", () => {
-        if (App.Tutorial && typeof App.Tutorial.startTour === "function") {
+        if (App.Tutorial && typeof App.Tutorial.start === "function") {
+          App.Tutorial.start();
+        } else if (App.Tutorial && typeof App.Tutorial.startTour === "function") {
           App.Tutorial.startTour(0);
         }
       });
@@ -1672,7 +1743,9 @@ function renderProfileDashboard(targetSubTab = "identity") {
     const tourAboutBtn = document.getElementById("startGuidedTourAboutBtn");
     if (tourAboutBtn) {
       tourAboutBtn.addEventListener("click", () => {
-        if (App.Tutorial && typeof App.Tutorial.startTour === "function") {
+        if (App.Tutorial && typeof App.Tutorial.start === "function") {
+          App.Tutorial.start();
+        } else if (App.Tutorial && typeof App.Tutorial.startTour === "function") {
           App.Tutorial.startTour(0);
         }
       });
@@ -1682,7 +1755,9 @@ function renderProfileDashboard(targetSubTab = "identity") {
   // 5. Select target view according to targetSubTab
   const knownSettingsSections = ["identity", "appearance", "goals", "subjects", "periods", "storage", "about"];
 
-  if (targetSubTab === "stats" || targetSubTab === "study" || targetSubTab === "tracker") {
+  if (targetSubTab === "wrapped") {
+    showDockLevel("wrapped");
+  } else if (targetSubTab === "stats" || targetSubTab === "study" || targetSubTab === "tracker") {
     showDockLevel("stats");
     const statsCat = targetSubTab === "tracker" ? "tracker" : "study";
     document.querySelectorAll("[data-stats-nav]").forEach(b => {
@@ -1702,6 +1777,10 @@ function renderProfileDashboard(targetSubTab = "identity") {
     // Default to settings identity
     showDockLevel("settings");
     switchSettingsSection("identity");
+  }
+
+  if (App.Wrapped && typeof App.Wrapped.renderNoveltyBanner === "function") {
+    App.Wrapped.renderNoveltyBanner();
   }
 }
 

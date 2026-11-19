@@ -4,6 +4,89 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [4.2.0] - 2026-11-01
+
+### Added
+- **Experiencia Monthly Wrapped (Informe Mensual estilo Spotify Wrapped)**:
+  - **Ventana de novedad interactiva en Perfil (días 1 al 5 del mes)**: aviso visual destacado (`#profileMonthlyWrappedBanner`) con degradado dinámico, destellos sutiles y botón de acceso rápido para celebrar los logros del mes recién finalizado. Descartable por sesión para no interferir en la navegación.
+  - **Historial y archivo permanente de Wrappeds (`#profileWrappedSection`)**: pestaña dedicada "✨ Wrapped" en el primer nivel del dock lateral del Perfil que almacena todos los informes mensuales históricos y en curso, permitiendo revisarlos en cualquier momento sin necesidad de alertas molestas.
+  - **Tarjetas de memoria de rendimiento**: visualización de meses completados con estado, arquetipo de personalidad, horas totales, días activos, hábitos cumplidos y materias estrella.
+  - **Presentación interactiva en historias (Modal de 7 diapositivas)**:
+    1. *Portada & Resumen de impacto*: cifras globales del mes y llamada a la acción.
+    2. *Ritmo de Enfoque & Horas de Estudio*: total de horas concentradas, tasa de días activos y promedio diario en jornadas activas.
+    3. *Materia Estrella*: asignatura #1 más estudiada, corona de honor, horas invertidas y ranking de materias secundarias.
+    4. *Hábitos de Hierro (Routine Tracker)*: total de hábitos completados, hábito más consistente con racha mensual y barra de efectividad de la rutina.
+    5. *Jornada Cumbre (Día Récord)*: fecha exacta con mayor número de horas registradas, desglose entre estudio y actividades, y cita de estado de flujo.
+    6. *Arquetipo de Crecimiento*: evaluación algorítmica de la personalidad mensual basada en datos reales (*Máquina de Enfoque*, *El Arquitecto del Equilibrio*, *Maestría Láser*, *Guardián de la Rutina*, *El Maratoniano Constante*, *Modo Crecimiento*).
+    7. *Póster Spotify Wrapped Compartible*: tarjeta resumen estética con identidad de marca LOG OF GROWTH, arquetipo, métricas clave y nombre del perfil.
+  - **Navegación fluida y accesible**: barra de progreso segmentada clickeable (estilo historias), atajos de teclado (flechas, espacio, intro, escape) y navegación táctil/clic en mitades izquierda y derecha.
+  - **Diseño orgánico y auténtico**: acabados visuales pulidos con microinteracciones y tono humano sin estética genérica de IA.
+- **Selector de visualización de meses en Ajustes**:
+  - Nueva opción en Ajustes > Aspecto (`calendarMonthsView`) para alternar entre ver **2 meses** (uno a la izquierda y otro a la derecha) o **1 solo mes** en el calendario.
+  - Persistencia por perfil en almacenamiento local y sincronización inmediata sin recargar la página.
+
+### Fixed
+- **Desplazamiento inteligente de la vista bimestral del calendario**:
+  - Corregido el salto prematuro de meses al cambiar de mes. Anteriormente, al empezar un nuevo mes (p. ej., 1 de noviembre), la vista colocaba noviembre a la izquierda y diciembre a la derecha, dejando el mes derecho completamente vacío.
+  - Ahora, en la vista de dos meses, el calendario mantiene el mes anterior a la izquierda y el mes actual en curso a la derecha (p. ej., octubre a la izquierda y noviembre a la derecha). Solo avanza automáticamente cuando ambos meses están completos, garantizando que el mes derecho siempre cuente con contexto y nunca quede artificialmente vacío.
+
+### Changed
+- **Soporte bilingüe completo**: traducciones en español e inglés para todas las interfaces, badges, textos y botones del Monthly Wrapped y del nuevo selector de visualización de meses.
+- **Service Worker y Versionado**: sincronización de versión global a `4.2.0`, inclusión de `js/features/wrapped.js` en precaché PWA y actualización de caché a `log-calendar-pwa-v4.2.0`.
+
+## [4.1.0] - 2026-10-25
+
+### Added
+- **Enriquecimiento utilitario de estadísticas en el Perfil (Estudio y Tracker)**:
+  - Nueva cinta de métricas prácticas de alta utilidad (`.practical-metrics-ribbon`) en el panel de Estadísticas e Insights, diseñada con un patrón visual limpio y minimalista que no satura la interfaz.
+  - **Consistencia y rachas reales**: cálculo de días consecutivos alcanzando el objetivo mínimo diario configurable (o 0.5h estándar), con protección del día en curso (*today-in-progress*) y comparativa contra el récord histórico absoluto.
+  - **Ritmo y proyección hacia objetivos**: velocidad real de estudio acumulada en los últimos 7 días frente al ritmo recomendado según exámenes próximos y metas de asignaturas, incluyendo proyección estimada de horas acumuladas al cierre del curso o a 30 días.
+  - **Balance de vida (Life Balance Index - LBI)**: evaluación neurocognitiva del equilibrio entre esfuerzo académico/cognitivo y actividades de recarga activa o hobbies, alineado con la proporción áurea 70/30 para prevenir el agotamiento y la fatiga sináptica (*burnout*).
+  - **Radar preventivo de materias en riesgo**: algoritmo de detección temprana de asignaturas desatendidas combinando inactividad (días transcurridos sin registrar horas), urgencia por cercanía de exámenes, tareas atrasadas en el checklist y déficit de horas frente al temario.
+  - **Métricas simétricas para el Tracker de Hábitos**: constancia de rutinas (racha media y máxima), ritmo semanal de comprobaciones, balance y armonía de hábitos, y radar de hábitos en peligro de abandono (adherencia < 40% o >= 3 días de inactividad).
+  - **Modal interactivo de detalle enriquecido (`#metricDetailsModal`)**: al pulsar sobre cualquier tarjeta de estadística se abre un modal con navegación en 3 pestañas:
+    1. *Diagnóstico*: diagnóstico cualitativo personalizado y comparativa de referencia frente a tu histórico.
+    2. *Fórmula & Historial*: definición matemática rigurosa del indicador y tira cronológica de los últimos 14 días con indicadores de cumplimiento.
+    3. *Desglose & Consejos*: tabla desglosada por asignaturas/hábitos y exactamente 3 pautas prácticas y accionables para optimizar el rendimiento.
+  - **Soporte bilingüe integral**: claves y textos completos en español (`es`) e inglés (`en`) para todas las métricas, diagnósticos, fórmulas y consejos, con re-traducción en caliente al alternar idioma sin cerrar el modal.
+
+### Changed
+- **Motor algorítmico dinámico de contraste cromático y armonía visual (WCAG 2.1)**:
+  - Cálculo estándar de luminancia relativa según WCAG 2.1 con expansión gamma sRGB en `js/core/utils.js` (`getRelativeLuminance`, `getContrastRatio`, `getContrastTextColor`, `needsLightText`).
+  - Definición dinámica de variables CSS en `:root`: `--accent-text` (`#ffffff` vs `#0f172a`), `--accent-contrast`, `--accent-muted-border`, `--accent-soft` en `js/ui/theme.js`.
+  - Solución definitiva al problema de legibilidad en botones, casillas, badges y chips cuando el usuario elige colores de acento claros (amarillos `#fef08a`, verdes lima, ámbar) o temas de alta luminosidad.
+  - Adaptación cromática armónica en los 4 temas visuales (`light`, `dark`, `oled`, `sepia`), garantizando contraste nítido y legible en chips de actividades (`.track-chip`), celdas del calendario, botones principales (`.primary-button`, `.tracker-btn.primary`) y modales.
+- **Versión de la aplicación y Service Worker**: sincronización de versión a `4.1.0` y caché PWA actualizada a `log-calendar-pwa-v4.1.0`.
+
+### Verified
+- **Blindaje del sistema de pruebas y calidad**: suite de pruebas automatizadas nativa de 4 niveles (`tests/run-all.js`) con 100% de éxito, validación estática de sintaxis y cobertura de regresión.
+
+## [4.0.10] - 2026-10-21
+
+### Added
+- **Dinámica semanal de enfoque (52 semanas)**: sustitución del ciclo mensual repetitivo por un plan anual de 52 dinámicas y retos de enfoque con rotación automática cada lunes (semana ISO). Integración armónica en la tarjeta diaria #dailyQuoteCard mostrando la cita limpia junto a la píldora de la semana actual.
+- **Modal de detalle enriquecido con pestañas**: navegación por pestañas entre *Cita y autor* (reflexión profunda, contexto histórico, biografía y aportaciones) y *Dinámica de la semana* (por qué importa, 3 pasos prácticos para estudio/hábitos y preguntas de auto-reflexión).
+- **Rediseño integral del tutorial interactivo**: nuevo flujo pedagógico de 5 pasos naturales (Calendario → Panel del día y registro → Tracker de hábitos → Analíticas y progreso → Ajustes y respaldo), motor de spotlight reactivo a scroll/resize con rAF, soporte interactivo y diseño responsive/OLED.
+
+### Fixed
+- **Posicionamiento y superposición del tutorial guiado**: corregido el contexto de apilamiento (z-index) y el motor de ubicación flotante en el paso 2 (Panel del día), asegurando que la tarjeta del tour flote a la izquierda sin solapar el panel ni quedar por debajo de otros elementos, permitiendo avanzar con total fluidez.
+- **Frases motivacionales sin coletillas repetitivas**: eliminadas las frases de acción mensuales añadidas artificialmente al final de las citas (como *Hazla suficientemente sencilla para poder volver mañana.*), mostrando ahora cada reflexión de manera limpia e independiente.
+- **Detalle de la cita motivacional**: corregida la estructura HTML del modal para que al pulsar la tarjeta se muestre correctamente la frase, el contexto, la biografía y las aportaciones del autor.
+
+### Changed
+- **Caché del Service Worker y versión**: actualizada a `v4.0.10`.
+
+## [4.0.9] - 2026-10-21
+
+### Added
+- **Catálogo anual de motivación**: la cita diaria se selecciona por día ordinal del año y cuenta con 366 entradas, incluida una para el 29 de febrero.
+- **Autoría contextualizada**: cada entrada muestra junto al autor su profesión o campo de trabajo.
+- **Detalle interactivo**: al pulsar la cita se abre una ficha con el texto completo, contexto temporal, biografía breve y aportaciones destacadas de la persona.
+- **Soporte bilingüe**: las citas y sus fichas tienen contenido en español e inglés.
+
+### Changed
+- **Caché del Service Worker y versión**: actualizada a `v4.0.9`.
+
 ## [4.0.8] - 2026-10-20
 
 ### Changed

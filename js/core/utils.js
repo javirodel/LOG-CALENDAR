@@ -21,8 +21,13 @@ function formatRelativeTime(ts) {
   if (diffMin === 1) return isEn ? "1m ago" : "hace 1 min";
   if (diffMin < 60) return isEn ? `${diffMin}m ago` : `hace ${diffMin} min`;
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours === 1) return isEn ? "1h ago" : "hace 1 h";
-  if (diffHours < 6) return isEn ? `${diffHours}h ago` : `hace ${diffHours} h`;
+  if (diffHours < 6) {
+    const remMin = diffMin % 60;
+    if (remMin === 0) {
+      return isEn ? `${diffHours}h ago` : `hace ${diffHours} h`;
+    }
+    return isEn ? `${diffHours}h ${remMin}m ago` : `hace ${diffHours} h ${remMin} min`;
+  }
 
   const d = new Date(ts);
   const nowDate = new Date(now);
@@ -270,13 +275,97 @@ function normalizeColor(value) {
   return /^#[0-9a-f]{6}$/i.test(String(value)) ? String(value) : "#0f766e";
 }
 
+function srgbToLinear(c) {
+  const norm = Math.max(0, Math.min(255, Number(c) || 0)) / 255;
+  return norm <= 0.04045 ? norm / 12.92 : Math.pow((norm + 0.055) / 1.055, 2.4);
+}
+
+function getThemeBackgroundRgb() {
+  if (typeof document === "undefined" || !document.documentElement) {
+    return { r: 247, g: 248, b: 251 };
+  }
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  if (current === "oled") return { r: 0, g: 0, b: 0 };
+  if (current === "dark") return { r: 17, g: 17, b: 22 };
+  if (current === "sepia") return { r: 245, g: 236, b: 215 };
+  return { r: 247, g: 248, b: 251 };
+}
+
+function getRelativeLuminance(colorOrR, g, b) {
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+
+  if (typeof colorOrR === "number" && typeof g === "number" && typeof b === "number") {
+    red = colorOrR;
+    green = g;
+    blue = b;
+  } else if (typeof colorOrR === "object" && colorOrR !== null && "r" in colorOrR) {
+    red = colorOrR.r;
+    green = colorOrR.g;
+    blue = colorOrR.b;
+  } else {
+    const str = String(colorOrR || "").trim();
+    const rgbaMatch = str.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\)/i);
+    if (rgbaMatch) {
+      const rVal = Number(rgbaMatch[1]);
+      const gVal = Number(rgbaMatch[2]);
+      const bVal = Number(rgbaMatch[3]);
+      const alpha = rgbaMatch[4] !== undefined ? Number(rgbaMatch[4]) : 1;
+      if (alpha < 1) {
+        const themeBg = getThemeBackgroundRgb();
+        red = rVal * alpha + themeBg.r * (1 - alpha);
+        green = gVal * alpha + themeBg.g * (1 - alpha);
+        blue = bVal * alpha + themeBg.b * (1 - alpha);
+      } else {
+        red = rVal;
+        green = gVal;
+        blue = bVal;
+      }
+    } else {
+      const rgb = hexToRgb(normalizeColor(str));
+      red = rgb.r;
+      green = rgb.g;
+      blue = rgb.b;
+    }
+  }
+
+  const rLin = srgbToLinear(red);
+  const gLin = srgbToLinear(green);
+  const bLin = srgbToLinear(blue);
+  return 0.2126 * rLin + 0.7152 * gLin + 0.0722 * bLin;
+}
+
+function getContrastRatio(colorA, colorB) {
+  const lumA = typeof colorA === "number" ? colorA : getRelativeLuminance(colorA);
+  const lumB = typeof colorB === "number" ? colorB : getRelativeLuminance(colorB);
+  const l1 = Math.max(lumA, lumB);
+  const l2 = Math.min(lumA, lumB);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+function getContrastTextColor(bgColor, darkCandidate = "#0f172a", lightCandidate = "#ffffff") {
+  if (!bgColor) {
+    return isDarkMode() ? lightCandidate : darkCandidate;
+  }
+  const lum = typeof bgColor === "number" ? bgColor : getRelativeLuminance(bgColor);
+  return lum <= 0.20 ? lightCandidate : darkCandidate;
+}
+
+const getOptimalTextColor = getContrastTextColor;
+
 function hexToSoftBackground(hex) {
-  const normalized = normalizeColor(hex).slice(1);
-  const r = Number.parseInt(normalized.slice(0, 2), 16);
-  const g = Number.parseInt(normalized.slice(2, 4), 16);
-  const b = Number.parseInt(normalized.slice(4, 6), 16);
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  return `rgba(${r}, ${g}, ${b}, ${isDark ? 0.18 : 0.1})`;
+  const rgb = hexToRgb(normalizeColor(hex));
+  if (typeof document === "undefined" || !document.documentElement) {
+    return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.1)`;
+  }
+  const theme = document.documentElement.getAttribute("data-theme") || "light";
+  let alpha = 0.1;
+  if (theme === "oled") alpha = 0.22;
+  else if (theme === "dark") alpha = 0.18;
+  else if (theme === "sepia") alpha = 0.12;
+  else alpha = 0.1;
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
 }
 
 function mixColor(hex, targetHex, targetRatio) {
@@ -295,8 +384,12 @@ function lightenColor(hex, ratio) {
 }
 
 function isDarkMode() {
-  return document.documentElement.getAttribute("data-theme") === "dark";
+  if (typeof document === "undefined" || !document.documentElement) return false;
+  const current = document.documentElement.getAttribute("data-theme");
+  return current === "dark" || current === "oled";
 }
+
+const isDarkLike = isDarkMode;
 
 // Returns a color readable on the current theme background
 function readableColor(hex) {
@@ -306,24 +399,8 @@ function readableColor(hex) {
 
 function needsLightText(colorStr) {
   if (!colorStr) return isDarkMode();
-  const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
-  const isDarkTheme = currentTheme === "dark" || currentTheme === "oled";
-
-  const rgbaMatch = String(colorStr).match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\)/);
-  if (rgbaMatch) {
-    const r = Number(rgbaMatch[1]);
-    const g = Number(rgbaMatch[2]);
-    const b = Number(rgbaMatch[3]);
-    const a = rgbaMatch[4] !== undefined ? Number(rgbaMatch[4]) : 1;
-    const bgLum = isDarkTheme ? 0.05 : 0.95;
-    const fgLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    const effectiveLum = fgLum * a + bgLum * (1 - a);
-    return effectiveLum < 0.48;
-  }
-
-  const { r, g, b } = hexToRgb(normalizeColor(colorStr));
-  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  return luminance < 0.48;
+  const lum = getRelativeLuminance(colorStr);
+  return lum <= 0.20;
 }
 
 function hexToRgb(hex) {
@@ -441,7 +518,14 @@ function normalizeIntensityLevels(values) {
     mixColor: { get: () => mixColor, set: (v) => mixColor = v, enumerable: true },
     darkenColor: { get: () => darkenColor, set: (v) => darkenColor = v, enumerable: true },
     lightenColor: { get: () => lightenColor, set: (v) => lightenColor = v, enumerable: true },
+    srgbToLinear: { get: () => srgbToLinear, enumerable: true },
+    getThemeBackgroundRgb: { get: () => getThemeBackgroundRgb, enumerable: true },
+    getRelativeLuminance: { get: () => getRelativeLuminance, enumerable: true },
+    getContrastRatio: { get: () => getContrastRatio, enumerable: true },
+    getContrastTextColor: { get: () => getContrastTextColor, enumerable: true },
+    getOptimalTextColor: { get: () => getOptimalTextColor, enumerable: true },
     isDarkMode: { get: () => isDarkMode, set: (v) => isDarkMode = v, enumerable: true },
+    isDarkLike: { get: () => isDarkLike, enumerable: true },
     readableColor: { get: () => readableColor, set: (v) => readableColor = v, enumerable: true },
     needsLightText: { get: () => needsLightText, set: (v) => needsLightText = v, enumerable: true },
     hexToRgb: { get: () => hexToRgb, set: (v) => hexToRgb = v, enumerable: true },

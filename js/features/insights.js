@@ -23,7 +23,7 @@
 
   function getActiveAcademicPeriod() {
     const allPeriods = App.State.academicPeriods || [];
-    if (selectedPeriodId === "all") return null;
+    if (currentFilter === "all" || selectedPeriodId === "all") return null;
     if (selectedPeriodId !== "auto") {
       return allPeriods.find(p => p.id === selectedPeriodId) || null;
     }
@@ -331,7 +331,35 @@
       projectionText = `${App.Utils.formatTime(projectedHours)} proyectadas a 30 días`;
     }
 
+    const endKey = keys[keys.length - 1] || todayKey;
+    const isHobbyMode = (currentPeriod && (activeSubjects || []).length === 0);
+
+    const streakMetrics = App.Stats?.calculateStreakMetrics
+      ? App.Stats.calculateStreakMetrics(keys, endKey, isHobbyMode, dailyGoal)
+      : { currentStreak: streak, recordStreak: streak, history14d: [] };
+    const velocityMetrics = App.Stats?.calculateStudyVelocity
+      ? App.Stats.calculateStudyVelocity(keys, activeSubjects, currentPeriod, endKey)
+      : { velocityWeekly: Math.round(meanDaily * 7 * 10) / 10, targetWeekly: dailyGoal * 7, paceRatioPct: 100, projectedHoursCourse: Math.round(projectedHours), isPaceOptimal: true };
+    const balanceMetrics = App.Stats?.calculateLifeBalance
+      ? App.Stats.calculateLifeBalance(totalStudy, totalsByTrack, totalHours)
+      : { lbiScore: 70, studyRatioPct: 70, tracksRatioPct: 30, status: "optimal" };
+    const radarMetrics = App.Stats?.calculateSubjectRadar
+      ? App.Stats.calculateSubjectRadar(activeSubjects, totalsBySubject, keys, todayKey)
+      : { neglectedCount: 0, highestRiskScore: 0, alertCount: 0, highestRiskSubject: null };
+
     return {
+      streakMetrics,
+      velocityMetrics,
+      balanceMetrics,
+      radarMetrics,
+      practicalMetrics: {
+        consistency: streakMetrics,
+        velocity: velocityMetrics,
+        rhythm: velocityMetrics,
+        balance: balanceMetrics,
+        radar: radarMetrics,
+        neglected: radarMetrics
+      },
       subPlural,
       subSingular,
       hobPlural,
@@ -1109,7 +1137,7 @@
       icon: "⭐",
       meaning: "Identifica tu hábito con mayor tasa de éxito (el que dominas) y lo contrasta con el hábito que más dificultades presenta. Esta comparativa te permite usar el hábito fuerte como ancla para arrastrar al hábito débil.",
       getDiagnosis: (d) => d.starHabit
-        ? `Tu hábito estrella es **${App.Utils.escapeHtml(d.starHabit.emoji)} ${App.Utils.escapeHtml(d.starHabit.name)}** con un **${d.starHabit.adherencePct}% de éxito** (${d.starHabit.checks} días).${d.atRiskHabit && d.atRiskHabit.id !== d.starHabit.id ? ` Tu hábito con mayor margen de mejora es **${App.Utils.escapeHtml(d.atRiskHabit.emoji)} ${App.Utils.escapeHtml(d.atRiskHabit.name)}** (${d.atRiskHabit.adherencePct}%).` : ""}`
+        ? `Tu hábito estrella es **${d.starHabit.emoji} ${d.starHabit.name}** con un **${d.starHabit.adherencePct}% de éxito** (${d.starHabit.checks} días).${d.atRiskHabit && d.atRiskHabit.id !== d.starHabit.id ? ` Tu hábito con mayor margen de mejora es **${d.atRiskHabit.emoji} ${d.atRiskHabit.name}** (${d.atRiskHabit.adherencePct}%).` : ""}`
         : "Aún no hay suficientes registros de hábitos para clasificar tus rutinas.",
       getCurrentAdvice: (d) => {
         if (!d.starHabit) return { situation: "Sin datos", phrase: "Marca hábitos en el Tracker para analizar tus puntos fuertes.", advice: "Dirígete a la pestaña Tracker y pulsa en los checks del mes." };
@@ -1414,7 +1442,7 @@
       icon: "⭐",
       meaning: "Contrasts your highest-performing habit (mastered) with the one showing the lowest completion rate. Allows using your strong habit as an anchor to pull up the lagging one.",
       getDiagnosis: (d) => d.starHabit
-        ? `Your star habit is **${App.Utils.escapeHtml(d.starHabit.emoji)} ${App.Utils.escapeHtml(d.starHabit.name)}** with a **${d.starHabit.adherencePct}% completion rate** (${d.starHabit.checks} days).${d.atRiskHabit && d.atRiskHabit.id !== d.starHabit.id ? ` Your habit with highest room for improvement is **${App.Utils.escapeHtml(d.atRiskHabit.emoji)} ${App.Utils.escapeHtml(d.atRiskHabit.name)}** (${d.atRiskHabit.adherencePct}%).` : ""}`
+        ? `Your star habit is **${d.starHabit.emoji} ${d.starHabit.name}** with a **${d.starHabit.adherencePct}% completion rate** (${d.starHabit.checks} days).${d.atRiskHabit && d.atRiskHabit.id !== d.starHabit.id ? ` Your habit with highest room for improvement is **${d.atRiskHabit.emoji} ${d.atRiskHabit.name}** (${d.atRiskHabit.adherencePct}%).` : ""}`
         : "Not enough habit data yet to classify your routines.",
       getCurrentAdvice: (d) => {
         if (!d.starHabit) return { situation: "No Data", phrase: "Check off habits in the Tracker to unlock performance insights.", advice: "Head to the Tracker tab and complete this month's checks." };
@@ -1495,7 +1523,24 @@
 
     const monthlyChecks = App.State.state?.routineTracker?.monthlyChecks || {};
     const totalHabits = habits.length;
-    const totalDays = keys.length || 1;
+    const todayKey = App.Utils.getTodayDateKey();
+    const pastKeys = keys.filter(k => k <= todayKey);
+    const evalKeys = pastKeys.length ? pastKeys : keys;
+    const totalDays = evalKeys.length || 1;
+
+    const isCheckDone = (mKey, habitId, dayNum) => {
+      if (App.Stats && typeof App.Stats.isHabitDayChecked === "function") {
+        return App.Stats.isHabitDayChecked(monthlyChecks, mKey, habitId, dayNum);
+      }
+      const parts = String(mKey).split("-").map(Number);
+      const padded = parts.length === 2 ? `${parts[0]}-${String(parts[1]).padStart(2, "0")}` : mKey;
+      const unpadded = parts.length === 2 ? `${parts[0]}-${parts[1]}` : mKey;
+      const monthData = monthlyChecks[mKey] || monthlyChecks[padded] || monthlyChecks[unpadded];
+      const entry = monthData && monthData[habitId];
+      if (!entry) return false;
+      if (Array.isArray(entry)) return entry.includes(dayNum) || entry.includes(String(dayNum));
+      return Boolean(entry[dayNum]);
+    };
 
     let totalChecksDone = 0;
     const habitStats = {};
@@ -1523,7 +1568,7 @@
     const weeksMap = {};
     const daysWithAnyCheck = new Set();
 
-    keys.forEach(k => {
+    evalKeys.forEach(k => {
       const mKey = k.slice(0, 7);
       const dayNum = parseInt(k.slice(8, 10), 10);
       const dateObj = App.Utils.parseKey(k);
@@ -1541,7 +1586,7 @@
 
       let dayChecksCount = 0;
       habits.forEach(h => {
-        const isDone = Boolean(monthlyChecks[mKey]?.[h.id]?.[dayNum]);
+        const isDone = isCheckDone(mKey, h.id, dayNum);
         if (isDone) {
           totalChecksDone++;
           habitStats[h.id].checks++;
@@ -1557,7 +1602,8 @@
       }
     });
 
-    const sortedKeysAsc = [...keys].sort();
+    const sortedKeysAsc = [...evalKeys].sort();
+    let totalScheduled = 0;
     habits.forEach(h => {
       let streak = 0;
       let maxS = 0;
@@ -1571,8 +1617,13 @@
       });
       habitStats[h.id].maxStreak = maxS;
 
+      // Preserve yesterday's streak if today is still in progress
       let curS = 0;
-      for (let i = sortedKeysAsc.length - 1; i >= 0; i--) {
+      let startIdx = sortedKeysAsc.length - 1;
+      if (startIdx >= 0 && sortedKeysAsc[startIdx] === todayKey && !habitStats[h.id].checksByDate[todayKey]) {
+        startIdx--;
+      }
+      for (let i = startIdx; i >= 0; i--) {
         const k = sortedKeysAsc[i];
         if (habitStats[h.id].checksByDate[k]) {
           curS++;
@@ -1581,10 +1632,11 @@
         }
       }
       habitStats[h.id].currentStreak = curS;
-      habitStats[h.id].adherencePct = totalDays > 0 ? Math.min(100, Math.round((habitStats[h.id].checks / totalDays) * 100)) : 0;
+      const expectedChecks = Math.max(1, Math.min(totalDays, Math.round((Math.min(31, h.goal) / 30) * totalDays)));
+      totalScheduled += expectedChecks;
+      habitStats[h.id].adherencePct = Math.min(100, Math.round((habitStats[h.id].checks / expectedChecks) * 100));
     });
 
-    const totalScheduled = totalHabits * totalDays;
     const adherenceRate = totalScheduled > 0 ? Math.min(100, Math.round((totalChecksDone / totalScheduled) * 100)) : 0;
 
     const habitsList = Object.values(habitStats).sort((a, b) => b.adherencePct - a.adherencePct || b.checks - a.checks);
@@ -1605,6 +1657,15 @@
     const wowDeltaChecks = curWeekChecks - prevWeekChecks;
     const wowDeltaPct = prevWeekChecks > 0 ? Math.round((wowDeltaChecks / prevWeekChecks) * 100) : (curWeekChecks > 0 ? 100 : 0);
 
+    const trackerPractical = App.Stats?.calculateTrackerPracticalMetrics
+      ? App.Stats.calculateTrackerPracticalMetrics(App.State.state)
+      : {
+          consistency: { currentStreak: avgStreak, recordStreak: maxActiveStreak },
+          velocity: { velocityWeekly: curWeekChecks, targetWeekly: totalHabits * 7, paceRatioPct: adherenceRate },
+          balance: { balanceScore: adherenceRate, activeHabitsCount: totalHabits },
+          radar: { neglectedCount: atRiskHabit ? 1 : 0, highestRiskSubject: atRiskHabit?.name }
+        };
+
     return {
       habits,
       totalHabits,
@@ -1623,7 +1684,8 @@
       curWeek,
       prevWeek,
       wowDeltaChecks,
-      wowDeltaPct
+      wowDeltaPct,
+      practicalMetrics: trackerPractical
     };
   }
 
@@ -1938,7 +2000,10 @@
 
     function setModalActiveTab(tabKey) {
       tabChips.forEach(chip => {
-        chip.classList.toggle("active", chip.getAttribute("data-modal-tab") === tabKey);
+        const isThis = chip.getAttribute("data-modal-tab") === tabKey;
+        chip.classList.toggle("active", isThis);
+        chip.setAttribute("aria-selected", isThis ? "true" : "false");
+        chip.setAttribute("tabindex", isThis ? "0" : "-1");
       });
       if (paneMeaning) {
         paneMeaning.style.display = tabKey === "meaning" ? "block" : "none";
@@ -1954,14 +2019,28 @@
       }
     }
 
-    tabChips.forEach(chip => {
+    const chipArr = Array.from(tabChips);
+    chipArr.forEach((chip, idx) => {
+      chip.setAttribute("role", "tab");
       chip.onclick = (e) => {
         e.preventDefault();
         setModalActiveTab(chip.getAttribute("data-modal-tab"));
       };
+      chip.onkeydown = (e) => {
+        let nextIdx = -1;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % chipArr.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + chipArr.length) % chipArr.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = chipArr.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          setModalActiveTab(chipArr[nextIdx].getAttribute("data-modal-tab"));
+          chipArr[nextIdx].focus();
+        }
+      };
     });
 
-    setModalActiveTab("meaning");
+    setModalActiveTab("status");
     modal.hidden = false;
   }
 
@@ -1974,87 +2053,107 @@
   // --- RENDERIZADO DEL CUERPO DE ESTUDIO & CALENDARIO ---
   function renderStudyDashboardHtml(data, tierText, tierColor, wowPositive, wowDeltaText, wowPctText) {
     const isEn = App.I18n?.getCurrentLanguage ? App.I18n.getCurrentLanguage() === "en" : false;
-    const scoreTitle = App.I18n?.t("insights.scoreTitle") || "PUNTUACIÓN GLOBAL";
-    const scoreSub = App.I18n?.t("insights.scoreSub") || (isEn ? "Consistency, goals, diversification & energy · Tap for details" : "Constancia, metas, diversificación y energía · Toca para ver detalle");
-    const regTitle = App.I18n?.t("insights.regularityTitle") || "ÍNDICE DE REGULARIDAD";
-    const regBadge = data.regularityScore >= 80 ? (App.I18n?.t("insights.regularityHigh") || "Alta Constancia") : (data.regularityScore >= 60 ? (App.I18n?.t("insights.regularityMid") || "Ritmo Medio") : (App.I18n?.t("insights.regularityLow") || "Fluctuante"));
-    const regSub = App.I18n?.t("insights.regularitySub") || (isEn ? "Daily rhythm stability without cramming · Tap for details" : "Estabilidad de ritmo diario sin atracones · Toca para ver detalle");
-    const goalTitle = App.I18n?.t("insights.goalTitle") || "OBJETIVO DIARIO";
-    const trendTitle = App.I18n?.t("insights.trendTitle") || "TENDENCIA SEMANAL (WoW)";
+    const sMetrics = data.streakMetrics || { currentStreak: 0, recordStreak: 0 };
+    const vMetrics = data.velocityMetrics || { velocityWeekly: 0, targetWeekly: 0, paceRatioPct: 0, projectedHoursCourse: 0, isPaceOptimal: true };
+    const bMetrics = data.balanceMetrics || { lbiScore: 70, studyRatioPct: 70, tracksRatioPct: 30, status: "optimal" };
+    const rMetrics = data.radarMetrics || { neglectedCount: 0, alertCount: 0, highestRiskScore: 0, highestRiskSubject: null };
+
+    const cOptimal = sMetrics.currentStreak >= 7;
+    const cGood = sMetrics.currentStreak >= 1;
+    const cBadge = cOptimal ? (isEn ? "Optimal Streak" : "Racha Óptima") : (cGood ? (isEn ? "In Progress" : "En Progreso") : (isEn ? "Reset" : "Reinicio"));
+    const cBadgeClass = cOptimal ? "badge-green" : (cGood ? "badge-amber" : "badge-red");
+
+    const vOptimal = vMetrics.isPaceOptimal || vMetrics.paceRatioPct >= 90;
+    const vGood = vMetrics.paceRatioPct >= 65;
+    const vBadge = vOptimal ? (isEn ? "On Track" : "Ritmo Óptimo") : (vGood ? (isEn ? "Pace Deficit" : "Déficit Leve") : (isEn ? "Lagging" : "Déficit Crítico"));
+    const vBadgeClass = vOptimal ? "badge-green" : (vGood ? "badge-amber" : "badge-red");
+
+    const bOptimal = bMetrics.status === "optimal";
+    const bBurnout = bMetrics.status === "burnout_risk";
+    const bBadge = bOptimal ? (isEn ? "Balanced (70/30)" : "Equilibrio Óptimo") : (bBurnout ? (isEn ? "Burnout Risk" : "Riesgo Saturación") : (isEn ? "Low Activation" : "Baja Activación"));
+    const bBadgeClass = bOptimal ? "badge-green" : (bBurnout ? "badge-red" : "badge-amber");
+
+    const rOptimal = rMetrics.neglectedCount === 0;
+    const rBadge = rOptimal ? (isEn ? "Under Control" : "Bajo Control") : `${rMetrics.neglectedCount} ${isEn ? "at risk" : "en riesgo"}`;
+    const rBadgeClass = rOptimal ? "badge-green" : "badge-red";
 
     return `
-      <!-- KPI RIBBON DIRECTIVO (TODOS INTERACTIVOS CON CLICK) -->
-      <section class="insights-kpi-ribbon" aria-label="Indicadores Clave">
-        <!-- KPI 1: PRIORIDADES ABIERTAS -->
-        <article class="insights-kpi-card highlight-card insights-clickable-card" data-insight-type="priorities" tabindex="0" role="button" aria-label="Ver detalle de prioridades">
+      <!-- PRACTICAL METRICS RIBBON (MILESTONE 2: 4 MÉTRICAS PRÁCTICAS DE ESTUDIO) -->
+      <section class="insights-kpi-ribbon practical-metrics-ribbon" aria-label="${isEn ? "Core Practical Metrics" : "Métricas Prácticas Principales"}">
+        <!-- MÉTRICA 1: CONSISTENCIA Y RACHAS REALES -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="consistency" data-insight-type="consistency" tabindex="0" role="button" aria-label="${isEn ? "View consistency and streaks details" : "Ver detalle de consistencia y rachas"}">
           <div class="kpi-head">
-            <span class="kpi-label">${isEn ? "OPEN PRIORITIES" : "PRIORIDADES ABIERTAS"}</span>
+            <span class="kpi-label">${isEn ? "CONSISTENCY & STREAKS" : "CONSISTENCIA Y RACHAS"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-tier-tag" style="background: rgba(var(--accent-rgb), 0.12); color: ${data.attentionItems.length ? "#d97706" : "var(--accent)"};">${data.attentionItems.length ? (isEn ? "Action needed" : "Requiere acción") : (isEn ? "Clear" : "Sin alertas")}</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${cBadgeClass}">${cBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num">${data.attentionItems.length}</span>
-            <span class="kpi-denom">${isEn ? "items" : "puntos"}</span>
+            <span class="kpi-big-num">${sMetrics.currentStreak}</span>
+            <span class="kpi-denom">${isEn ? "days" : "días"}</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" style="width: ${Math.min(100, data.attentionItems.length * 20)}%; background: ${data.attentionItems.length ? "#f59e0b" : "var(--accent)"};"></div>
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, Math.round((sMetrics.currentStreak / Math.max(7, sMetrics.recordStreak || 7)) * 100))}%; background: var(--accent);"></div>
           </div>
-          <span class="kpi-subtext">${isEn ? `${data.overdueTasks} overdue tasks · ${data.dueSoonTasks} due soon · Tap for details` : `${data.overdueTasks} tareas vencidas · ${data.dueSoonTasks} próximas · Toca para ver detalle`}</span>
+          <span class="kpi-subtext">${isEn ? `Min threshold: ${data.dailyGoal > 0 ? data.dailyGoal : 0.5}h/day · Record: ${sMetrics.recordStreak}d · Tap for details` : `Umbral mín: ${data.dailyGoal > 0 ? data.dailyGoal : 0.5}h/día · Récord: ${sMetrics.recordStreak}d · Toca`}</span>
         </article>
 
-        <!-- KPI 2: REGULARIDAD -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="regularity" tabindex="0" role="button" aria-label="Ver detalle de regularidad">
+        <!-- MÉTRICA 2: RITMO Y PROYECCIÓN HACIA OBJETIVOS -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="velocity" data-insight-type="velocity" tabindex="0" role="button" aria-label="${isEn ? "View velocity and study projections" : "Ver detalle de ritmo y proyección"}">
           <div class="kpi-head">
-            <span class="kpi-label">${regTitle}</span>
+            <span class="kpi-label">${isEn ? "STUDY VELOCITY & PACE" : "RITMO Y PROYECCIÓN"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-badge">${regBadge}</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${vBadgeClass}">${vBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num">${data.regularityScore}%</span>
+            <span class="kpi-big-num">${vMetrics.velocityWeekly}</span>
+            <span class="kpi-denom">${isEn ? "h/wk" : "h/sem"}</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" style="width: ${data.regularityScore}%;"></div>
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, vMetrics.paceRatioPct || 0)}%; background: ${vOptimal ? "#10b981" : "#f59e0b"};"></div>
           </div>
-          <span class="kpi-subtext">${regSub}</span>
+          <span class="kpi-subtext">${isEn ? `Target: ${vMetrics.targetWeekly} h/wk · Projected: ${vMetrics.projectedHoursCourse}h · Tap for details` : `Meta: ${vMetrics.targetWeekly} h/sem · Proyección fin curso: ${vMetrics.projectedHoursCourse}h · Toca`}</span>
         </article>
 
-        <!-- KPI 3: META DIARIA -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="goal" tabindex="0" role="button" aria-label="Ver detalle de objetivo diario">
+        <!-- MÉTRICA 3: BALANCE DE VIDA (REGLA ÁUREA 70/30) -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="balance" data-insight-type="balance" tabindex="0" role="button" aria-label="${isEn ? "View life balance index" : "Ver detalle de balance de vida"}">
           <div class="kpi-head">
-            <span class="kpi-label">${goalTitle} (${data.dailyGoal > 0 ? `${data.dailyGoal}h` : (App.I18n?.t("insights.notSet") || "Sin fijar")})</span>
+            <span class="kpi-label">${isEn ? "LIFE BALANCE (70/30)" : "BALANCE DE VIDA (70/30)"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" class="kpi-badge kpi-badge-btn" id="insightsGoToGoalsBtn" title="Configurar horas objetivo por día, asignatura y hobby">⚙️ ${isEn ? "Settings" : "Ajustes"}</button>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${bBadgeClass}">${bBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num">${data.dailyGoal > 0 ? `${data.goalPct}%` : "—"}</span>
+            <span class="kpi-big-num">${bMetrics.lbiScore}%</span>
+            <span class="kpi-denom">LBI</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" style="width: ${data.goalPct}%;"></div>
+            <div class="kpi-progress-fill" style="width: ${bMetrics.lbiScore}%; background: ${bOptimal ? "#06b6d4" : (bBurnout ? "#ef4444" : "#f59e0b")};"></div>
           </div>
-          <span class="kpi-subtext">${data.dailyGoal > 0 ? (isEn ? `${data.goalMetDays} of ${data.elapsedDays} days achieved · Tap for details` : `${data.goalMetDays} de ${data.elapsedDays} días cumplidos · Toca para ver detalle`) : (isEn ? "Set your daily target in Settings · Tap for details" : "Define tu meta diaria en Ajustes · Toca para ver detalle")}</span>
+          <span class="kpi-subtext">${isEn ? `${bMetrics.studyRatioPct}% Study / ${bMetrics.tracksRatioPct}% Recharge · Tap for details` : `${bMetrics.studyRatioPct}% Estudio / ${bMetrics.tracksRatioPct}% Recarga · Toca para desglose`}</span>
         </article>
 
-        <!-- KPI 4: EVOLUCIÓN SEMANAL (WoW) -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="trend" tabindex="0" role="button" aria-label="Ver detalle de evolución semanal">
+        <!-- MÉTRICA 4: RADAR PREVENTIVO DE MATERIAS -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="radar" data-insight-type="radar" tabindex="0" role="button" aria-label="${isEn ? "View neglected subjects radar" : "Ver detalle de radar de materias"}">
           <div class="kpi-head">
-            <span class="kpi-label">${trendTitle}</span>
+            <span class="kpi-label">${isEn ? "NEGLECTED SUBJECTS RADAR" : "RADAR DE MATERIAS"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-badge ${wowPositive ? "badge-green" : "badge-red"}">${wowPctText}</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${rBadgeClass}">${rBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num ${wowPositive ? "text-green" : "text-red"}">${wowDeltaText}</span>
+            <span class="kpi-big-num">${rMetrics.neglectedCount}</span>
+            <span class="kpi-denom">${isEn ? "at risk" : "en riesgo"}</span>
           </div>
-          <div class="kpi-subtext" style="margin-top: 10px;">
-            ${isEn ? `Current vs previous week (${App.Utils.formatTime(data.prevWeek ? data.prevWeek.total : 0)}) · <em>Tap for details</em>` : `Semana actual vs previa (${App.Utils.formatTime(data.prevWeek ? data.prevWeek.total : 0)}) · <em>Toca para ver detalle</em>`}
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, (rMetrics.highestRiskScore || 0))}%; background: ${rOptimal ? "#10b981" : "#ef4444"};"></div>
           </div>
+          <span class="kpi-subtext">${rMetrics.highestRiskSubject ? (isEn ? `Attention: ${rMetrics.highestRiskSubject} (Risk ${rMetrics.highestRiskScore}) · Tap for tips` : `Atención: ${rMetrics.highestRiskSubject} (Riesgo ${rMetrics.highestRiskScore}) · Toca para consejos`) : (isEn ? "All active subjects balanced · Tap for details" : "Todas las materias al día · Toca para detalles")}</span>
         </article>
       </section>
 
@@ -2177,10 +2276,29 @@
     const wowDeltaText = `${wowPositive ? "+" : ""}${tData.wowDeltaChecks} checks`;
 
     const isEn = App.I18n?.getCurrentLanguage ? App.I18n.getCurrentLanguage() === "en" : false;
-    const adhTitle = App.I18n?.t("insights.trackerAdherenceTitle") || "ADHERENCIA A RUTINAS";
-    const strkTitle = App.I18n?.t("insights.trackerStreakTitle") || "RACHA MEDIA ACTIVA";
-    const wowTitle = App.I18n?.t("insights.trackerTrendTitle") || "EVOLUCIÓN SEMANAL (WoW)";
-    const starTitle = App.I18n?.t("insights.trackerScoreTitle") || "HÁBITO ESTRELLA";
+    const tPract = tData.practicalMetrics || (App.Stats?.calculateTrackerPracticalMetrics ? App.Stats.calculateTrackerPracticalMetrics(App.State.state) : {
+      consistency: { currentStreak: tData.avgStreak, recordStreak: tData.maxActiveStreak },
+      velocity: { velocityWeekly: tData.curWeek ? tData.curWeek.checks : 0, targetWeekly: tData.totalHabits * 7, paceRatioPct: tData.adherenceRate },
+      balance: { balanceScore: tData.adherenceRate, activeHabitsCount: tData.totalHabits },
+      radar: { neglectedCount: tData.atRiskHabit ? 1 : 0, highestRiskSubject: tData.atRiskHabit?.name }
+    });
+
+    const tCOptimal = tPract.consistency.currentStreak >= 7;
+    const tCBadge = tCOptimal ? (isEn ? "Optimal Streak" : "Racha Óptima") : (tPract.consistency.currentStreak >= 1 ? (isEn ? "In Progress" : "En Progreso") : (isEn ? "Reset" : "Reinicio"));
+    const tCBadgeClass = tCOptimal ? "badge-green" : (tPract.consistency.currentStreak >= 1 ? "badge-amber" : "badge-red");
+
+    const tVOptimal = tPract.velocity.paceRatioPct >= 75;
+    const tVBadge = tVOptimal ? (isEn ? "Optimal Pace" : "Ritmo Óptimo") : (isEn ? "Pace Deficit" : "Déficit de Ritmo");
+    const tVBadgeClass = tVOptimal ? "badge-green" : "badge-amber";
+
+    const tBOptimal = tPract.balance.balanceScore >= 75;
+    const tBBadge = tBOptimal ? (isEn ? "High Discipline" : "Alta Disciplina") : (tPract.balance.balanceScore >= 50 ? (isEn ? "In Progress" : "En Progreso") : (isEn ? "Low Frequency" : "Baja Frecuencia"));
+    const tBBadgeClass = tBOptimal ? "badge-green" : (tPract.balance.balanceScore >= 50 ? "badge-amber" : "badge-red");
+
+    const tROptimal = tPract.radar.neglectedCount === 0;
+    const tRBadge = tROptimal ? (isEn ? "Under Control" : "Bajo Control") : `${tPract.radar.neglectedCount} ${isEn ? "at risk" : "en riesgo"}`;
+    const tRBadgeClass = tROptimal ? "badge-green" : "badge-red";
+
     const weeklyTitle = App.I18n?.t("insights.trackerWeeklyTitle") || "COMPARATIVA SEMANA A SEMANA DE HÁBITOS";
     const weeklySub = App.I18n?.t("insights.trackerWeeklySub") || "Volumen de hábitos completados semana tras semana";
     const weekdayTitle = App.I18n?.t("insights.trackerWeekdayTitle") || "DISTRIBUCIÓN DE HÁBITOS POR DÍA";
@@ -2192,79 +2310,82 @@
     const completedBadge = isEn ? "Completed Habits" : "Hábitos Completados";
 
     return `
-      <!-- KPI RIBBON TRACKER -->
-      <section class="insights-kpi-ribbon" aria-label="Indicadores Clave de Hábitos">
-        <!-- KPI 1: ADHERENCIA GLOBAL -->
-        <article class="insights-kpi-card highlight-card insights-clickable-card" data-insight-type="tracker-adherence" tabindex="0" role="button" aria-label="Ver detalle de adherencia a rutinas">
+      <!-- KPI RIBBON TRACKER (MILESTONE 2: 4 MÉTRICAS PRÁCTICAS DE HÁBITOS) -->
+      <section class="insights-kpi-ribbon practical-metrics-ribbon" aria-label="${isEn ? "Core Habit Practical Metrics" : "Indicadores Clave de Hábitos"}">
+        <!-- KPI 1: CONSISTENCIA DE RUTINAS -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="tracker-consistency" data-insight-type="tracker-consistency" tabindex="0" role="button" aria-label="${isEn ? "View habit consistency details" : "Ver detalle de consistencia de rutinas"}">
           <div class="kpi-head">
-            <span class="kpi-label">${adhTitle}</span>
+            <span class="kpi-label">${isEn ? "HABIT CONSISTENCY" : "CONSISTENCIA DE RUTINAS"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-tier-tag" style="background: rgba(16, 185, 129, 0.12); color: ${adherenceColor};">
-                ${tData.adherenceRate >= 80 ? (isEn ? "High Discipline" : "Alta Disciplina") : (tData.adherenceRate >= 50 ? (isEn ? "In Progress" : "En Progreso") : (isEn ? "Low Frequency" : "Baja Frecuencia"))}
-              </span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${tCBadgeClass}">${tCBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num">${tData.adherenceRate}%</span>
-            <span class="kpi-denom">${isEn ? "completion" : "cumplimiento"}</span>
+            <span class="kpi-big-num">${tPract.consistency.currentStreak}</span>
+            <span class="kpi-denom">${isEn ? "days" : "días"}</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" style="width: ${tData.adherenceRate}%; background: ${adherenceColor};"></div>
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, Math.round((tPract.consistency.currentStreak / Math.max(7, tPract.consistency.recordStreak || 7)) * 100))}%; background: #10b981;"></div>
           </div>
-          <span class="kpi-subtext">${isEn ? `${tData.totalChecksDone} of ${tData.totalScheduled} completed habits · <em>Tap for details</em>` : `${tData.totalChecksDone} de ${tData.totalScheduled} hábitos completados · <em>Toca para ver detalle</em>`}</span>
+          <span class="kpi-subtext">${isEn ? `Active streak · Record: ${tPract.consistency.recordStreak}d · Tap for details` : `Racha activa · Récord: ${tPract.consistency.recordStreak}d · Toca para detalles`}</span>
         </article>
 
-        <!-- KPI 2: RACHA MEDIA -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="tracker-streak" tabindex="0" role="button" aria-label="Ver detalle de rachas">
+        <!-- KPI 2: RITMO SEMANAL DE HÁBITOS -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="tracker-velocity" data-insight-type="tracker-velocity" tabindex="0" role="button" aria-label="${isEn ? "View weekly habit velocity" : "Ver detalle de ritmo semanal de hábitos"}">
           <div class="kpi-head">
-            <span class="kpi-label">${strkTitle}</span>
+            <span class="kpi-label">${isEn ? "WEEKLY HABIT VELOCITY" : "RITMO SEMANAL DE HÁBITOS"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-badge">${isEn ? "Max" : "Máx"}: ${tData.maxActiveStreak}d</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${tVBadgeClass}">${tVBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num">${tData.avgStreak} <span style="font-size: 1.1rem; font-weight: 600; color: var(--muted);">${isEn ? "days" : "días"}</span></span>
+            <span class="kpi-big-num">${tPract.velocity.velocityWeekly}</span>
+            <span class="kpi-denom">${isEn ? "checks/wk" : "checks/sem"}</span>
           </div>
           <div class="kpi-progress-bar">
-            <div class="kpi-progress-fill" style="width: ${Math.min(100, tData.avgStreak * 10)}%; background: #f59e0b;"></div>
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, tPract.velocity.paceRatioPct || 0)}%; background: ${tVOptimal ? "#10b981" : "#f59e0b"};"></div>
           </div>
-          <span class="kpi-subtext">${isEn ? "Average consecutive continuity · <em>Tap for details</em>" : "Continuidad consecutiva promedio · <em>Toca para ver detalle</em>"}</span>
+          <span class="kpi-subtext">${isEn ? `Target: ${tPract.velocity.targetWeekly} checks/wk · Tap for details` : `Meta: ${tPract.velocity.targetWeekly} checks/sem · Toca`}</span>
         </article>
 
-        <!-- KPI 3: EVOLUCIÓN WOW -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="tracker-wow" tabindex="0" role="button" aria-label="Ver detalle de evolución semanal de hábitos">
+        <!-- KPI 3: EQUILIBRIO DE RUTINAS -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="tracker-balance" data-insight-type="tracker-balance" tabindex="0" role="button" aria-label="${isEn ? "View routine balance details" : "Ver detalle de equilibrio de rutinas"}">
           <div class="kpi-head">
-            <span class="kpi-label">${wowTitle}</span>
+            <span class="kpi-label">${isEn ? "ROUTINE BALANCE" : "EQUILIBRIO DE RUTINAS"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-badge ${wowPositive ? "badge-green" : "badge-red"}">${wowPctText}</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${tBBadgeClass}">${tBBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
           <div class="kpi-main-val">
-            <span class="kpi-big-num ${wowPositive ? "text-green" : "text-red"}">${wowDeltaText}</span>
+            <span class="kpi-big-num">${tPract.balance.balanceScore}%</span>
+            <span class="kpi-denom">${isEn ? "adherence" : "adherencia"}</span>
           </div>
-          <div class="kpi-subtext" style="margin-top: 10px;">
-            ${isEn ? `Current week (${tData.curWeek ? tData.curWeek.checks : 0}) vs previous (${tData.prevWeek ? tData.prevWeek.checks : 0}) · <em>Tap for details</em>` : `Semana actual (${tData.curWeek ? tData.curWeek.checks : 0}) vs previa (${tData.prevWeek ? tData.prevWeek.checks : 0}) · <em>Toca para ver detalle</em>`}
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill" style="width: ${tPract.balance.balanceScore}%; background: #06b6d4;"></div>
           </div>
+          <span class="kpi-subtext">${isEn ? `${tPract.balance.activeHabitsCount} active habits · Tap for details` : `${tPract.balance.activeHabitsCount} hábitos activos · Toca`}</span>
         </article>
 
-        <!-- KPI 4: HÁBITO ESTRELLA -->
-        <article class="insights-kpi-card insights-clickable-card" data-insight-type="tracker-star" tabindex="0" role="button" aria-label="Ver detalle de hábito estrella">
+        <!-- KPI 4: RADAR DE HÁBITOS EN RIESGO -->
+        <article class="insights-kpi-card practical-metric-card insights-clickable-card" data-metric-id="tracker-radar" data-insight-type="tracker-radar" tabindex="0" role="button" aria-label="${isEn ? "View at-risk habits radar" : "Ver radar de hábitos en riesgo"}">
           <div class="kpi-head">
-            <span class="kpi-label">${starTitle}</span>
+            <span class="kpi-label">${isEn ? "AT-RISK HABITS RADAR" : "RADAR DE HÁBITOS EN RIESGO"}</span>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span class="kpi-badge">${tData.starHabit ? `${tData.starHabit.adherencePct}% ${isEn ? "success" : "éxito"}` : "—"}</span>
-              <span class="kpi-info-icon" title="Hacer clic para ver explicación y consejos">ℹ️</span>
+              <span class="kpi-badge ${tRBadgeClass}">${tRBadge}</span>
+              <span class="kpi-info-icon" title="${isEn ? "Click for diagnosis, formula and tips" : "Clic para ver diagnóstico, fórmula y consejos"}">ℹ️</span>
             </div>
           </div>
-          <div class="kpi-main-val" style="font-size: 1.45rem; line-height: 1.25; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            ${tData.starHabit ? `${App.Utils.escapeHtml(tData.starHabit.emoji)} ${App.Utils.escapeHtml(tData.starHabit.name)}` : (isEn ? "No records" : "Sin registros")}
+          <div class="kpi-main-val">
+            <span class="kpi-big-num">${tPract.radar.neglectedCount}</span>
+            <span class="kpi-denom">${isEn ? "at risk" : "en riesgo"}</span>
           </div>
-          <div class="kpi-subtext" style="margin-top: 10px;">
-            ${tData.atRiskHabit && tData.atRiskHabit.id !== tData.starHabit?.id ? (isEn ? `To reinforce: ${App.Utils.escapeHtml(tData.atRiskHabit.emoji)} ${App.Utils.escapeHtml(tData.atRiskHabit.name)} (${tData.atRiskHabit.adherencePct}%)` : `A reforzar: ${App.Utils.escapeHtml(tData.atRiskHabit.emoji)} ${App.Utils.escapeHtml(tData.atRiskHabit.name)} (${tData.atRiskHabit.adherencePct}%)`) : (isEn ? "Highest consistency routine · <em>Tap for details</em>" : "Mayor fidelidad de cumplimiento · <em>Toca para ver detalle</em>")}
+          <div class="kpi-progress-bar">
+            <div class="kpi-progress-fill" style="width: ${Math.min(100, tPract.radar.neglectedCount * 33)}%; background: ${tROptimal ? "#10b981" : "#ef4444"};"></div>
           </div>
+          <span class="kpi-subtext">${tPract.radar.highestRiskSubject ? (isEn ? `Attention: ${tPract.radar.highestRiskSubject} · Tap for tips` : `Atención a: ${tPract.radar.highestRiskSubject} · Toca para consejos`) : (isEn ? "All routines running smoothly · Tap for details" : "Todas las rutinas al día · Toca para detalles")}</span>
         </article>
       </section>
 
@@ -2445,13 +2566,42 @@
       });
     }
 
-    // Hook card click events to open Detail Modal
-    container.querySelectorAll(".insights-clickable-card").forEach(card => {
+    // Hook practical metrics cards click and keyboard events to open #metricDetailsModal
+    container.querySelectorAll("[data-metric-id]").forEach(card => {
+      const metricId = card.getAttribute("data-metric-id");
+      if (!metricId) return;
+      const handleOpen = (e) => {
+        if (e.target.closest("button") || e.target.closest("select")) return;
+        if (App.Stats && typeof App.Stats.openMetricDetails === "function") {
+          App.Stats.openMetricDetails(metricId);
+        } else if (typeof openMetricDetailsModal === "function") {
+          openMetricDetailsModal(metricId);
+        }
+      };
+      card.addEventListener("click", handleOpen);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleOpen(e);
+        }
+      });
+    });
+
+    // Hook card click events to open Detail Modal for other clickable cards
+    container.querySelectorAll(".insights-clickable-card:not([data-metric-id])").forEach(card => {
       const type = card.getAttribute("data-insight-type");
       if (type) {
-        card.addEventListener("click", (e) => {
+        const handleOpen = (e) => {
           if (e.target.closest("button") || e.target.closest("select")) return;
           openInsightsDetailModal(type, type.startsWith("tracker-") ? tData : data);
+        };
+        card.addEventListener("click", handleOpen);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            if (e.target.closest("button") || e.target.closest("select")) return;
+            e.preventDefault();
+            handleOpen(e);
+          }
         });
       }
     });
@@ -2484,6 +2634,90 @@
     });
   }
 
+  // --- API PRÁCTICA DE MÉTRICAS PARA MILESTONE 2 ---
+  function calculateStudyPracticalMetrics(state = App.State?.state) {
+    const keys = App.Stats?.getStatsRangeKeys ? App.Stats.getStatsRangeKeys() : (state?.days ? Object.keys(state.days).sort() : []);
+    const currentPeriod = getActiveAcademicPeriod();
+    const activeSubjects = App.State?.subjects || [];
+    const activeTracks = App.State?.EXTRA_TRACKS || [];
+    const isHobbyMode = (currentPeriod && activeSubjects.length === 0);
+    const endKey = keys[keys.length - 1] || App.Utils.getTodayDateKey();
+    const dailyGoal = Number(state?.settings?.dailyGoal) || 0;
+
+    let totalStudy = 0;
+    let totalHours = 0;
+    const totalsBySubject = {};
+    const totalsByTrack = {};
+    activeSubjects.forEach(s => totalsBySubject[s.name] = 0);
+    activeTracks.forEach(t => totalsByTrack[t.key] = 0);
+
+    keys.forEach(k => {
+      const day = App.DayPanel?.ensureDay ? App.DayPanel.ensureDay(k) : (state?.days?.[k] || {});
+      let sH = 0;
+      let tH = 0;
+      activeSubjects.forEach(s => {
+        const h = Number(day.subjects?.[s.name]) || 0;
+        totalsBySubject[s.name] = (totalsBySubject[s.name] || 0) + h;
+        sH += h;
+      });
+      activeTracks.forEach(t => {
+        const h = Number(day.extra?.[t.key]) || Number(day[t.key]) || 0;
+        totalsByTrack[t.key] = (totalsByTrack[t.key] || 0) + h;
+        tH += h;
+      });
+      totalStudy += sH;
+      totalHours += (sH + tH);
+    });
+
+    const streakMetrics = App.Stats?.calculateStreakMetrics
+      ? App.Stats.calculateStreakMetrics(keys, endKey, isHobbyMode, dailyGoal)
+      : { currentStreak: 0, recordStreak: 0, history14d: [] };
+    const velocityMetrics = App.Stats?.calculateStudyVelocity
+      ? App.Stats.calculateStudyVelocity(keys, activeSubjects, currentPeriod, endKey)
+      : { velocityWeekly: 0, targetWeekly: dailyGoal * 7, paceRatioPct: 100, projectedHoursCourse: 0 };
+    const balanceMetrics = App.Stats?.calculateLifeBalance
+      ? App.Stats.calculateLifeBalance(totalStudy, totalsByTrack, totalHours)
+      : { lbiScore: 70, studyRatioPct: 70, tracksRatioPct: 30, status: "optimal" };
+    const radarMetrics = App.Stats?.calculateSubjectRadar
+      ? App.Stats.calculateSubjectRadar(activeSubjects, totalsBySubject, keys, endKey)
+      : { neglectedCount: 0, highestRiskScore: 0, alertCount: 0, highestRiskSubject: null };
+
+    return {
+      consistency: streakMetrics,
+      rhythm: velocityMetrics,
+      velocity: velocityMetrics,
+      balance: balanceMetrics,
+      neglected: radarMetrics,
+      radar: radarMetrics
+    };
+  }
+
+  function calculateTrackerPracticalMetricsWrapper(state = App.State?.state) {
+    const raw = App.Stats?.calculateTrackerPracticalMetrics
+      ? App.Stats.calculateTrackerPracticalMetrics(state)
+      : {
+          consistency: { currentStreak: 0, recordStreak: 0 },
+          velocity: { velocityWeekly: 0, targetWeekly: 0, paceRatioPct: 0 },
+          balance: { balanceScore: 0, activeHabitsCount: 0 },
+          radar: { neglectedCount: 0, highestRiskSubject: null }
+        };
+
+    return {
+      consistency: raw.consistency,
+      rhythm: raw.velocity,
+      velocity: raw.velocity,
+      balance: raw.balance,
+      neglected: raw.radar,
+      radar: raw.radar
+    };
+  }
+
+  function openMetricDetailsModal(metricKey, mode = "study") {
+    if (App.Stats && typeof App.Stats.openMetricDetails === "function") {
+      App.Stats.openMetricDetails(metricKey, { mode });
+    }
+  }
+
   // Hook global modal close triggers
   document.addEventListener("DOMContentLoaded", () => {
     const closeBtn = document.getElementById("insightsDetailCloseBtn");
@@ -2508,7 +2742,11 @@
     setInsightsFilter: { get: () => setInsightsFilter, set: (v) => setInsightsFilter = v, enumerable: true },
     setSelectedPeriod: { get: () => setSelectedPeriod, set: (v) => setSelectedPeriod = v, enumerable: true },
     setInsightsCategory: { get: () => setInsightsCategory, set: (v) => setInsightsCategory = v, enumerable: true },
+    calculateDashboardData: { get: () => calculateDashboardData, set: (v) => calculateDashboardData = v, enumerable: true },
     calculateTrackerDashboardData: { get: () => calculateTrackerDashboardData, set: (v) => calculateTrackerDashboardData = v, enumerable: true },
+    calculateStudyPracticalMetrics: { get: () => calculateStudyPracticalMetrics, set: (v) => calculateStudyPracticalMetrics = v, enumerable: true },
+    calculateTrackerPracticalMetrics: { get: () => calculateTrackerPracticalMetricsWrapper, set: (v) => calculateTrackerPracticalMetricsWrapper = v, enumerable: true },
+    openMetricDetailsModal: { get: () => openMetricDetailsModal, set: (v) => openMetricDetailsModal = v, enumerable: true },
     openInsightsDetailModal: { get: () => openInsightsDetailModal, set: (v) => openInsightsDetailModal = v, enumerable: true },
     closeInsightsDetailModal: { get: () => closeInsightsDetailModal, set: (v) => closeInsightsDetailModal = v, enumerable: true }
   });

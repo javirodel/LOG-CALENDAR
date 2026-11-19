@@ -172,8 +172,8 @@ if (App.Constants.exportBtn) App.Constants.exportBtn.addEventListener("click", A
 if (App.Constants.importInput) App.Constants.importInput.addEventListener("change", App.Storage.importData);
 if (App.Constants.settingsBtn) App.Constants.settingsBtn.addEventListener("click", App.Settings.openSettings);
 if (App.Constants.resetDataBtn) App.Constants.resetDataBtn.addEventListener("click", App.Utils.resetAllData);
-if (App.Constants.prevMonthsBtn) App.Constants.prevMonthsBtn.addEventListener("click", () => App.Calendar.moveVisibleMonths(-2));
-if (App.Constants.nextMonthsBtn) App.Constants.nextMonthsBtn.addEventListener("click", () => App.Calendar.moveVisibleMonths(2));
+if (App.Constants.prevMonthsBtn) App.Constants.prevMonthsBtn.addEventListener("click", () => App.Calendar.moveVisibleMonths(-1));
+if (App.Constants.nextMonthsBtn) App.Constants.nextMonthsBtn.addEventListener("click", () => App.Calendar.moveVisibleMonths(1));
 const navigateToCalendarStats = () => {
   if (App.Tracker && typeof App.Tracker.switchView === "function") {
     App.Tracker.switchView("profile", "study");
@@ -214,6 +214,125 @@ if (metricDetailsCloseBtn) metricDetailsCloseBtn.addEventListener("click", App.S
 if (metricDetailsModal) {
   metricDetailsModal.addEventListener("click", (event) => {
     if (event.target.hasAttribute("data-close-metric-details")) App.Stats.closeMetricDetails();
+  });
+}
+const dailyQuoteCard = document.getElementById("dailyQuoteCard");
+const dailyQuoteDetailsModal = document.getElementById("dailyQuoteDetailsModal");
+const dailyQuoteDetailsCloseBtn = document.getElementById("dailyQuoteDetailsCloseBtn");
+const quoteTabBtnQuote = document.getElementById("quoteTabBtnQuote");
+const quoteTabBtnDynamic = document.getElementById("quoteTabBtnDynamic");
+
+let activeQuoteModalTab = "quote"; // "quote" | "dynamic"
+
+function setQuoteModalTab(tabKey) {
+  activeQuoteModalTab = tabKey === "dynamic" ? "dynamic" : "quote";
+  const btnQuote = document.getElementById("quoteTabBtnQuote");
+  const btnDynamic = document.getElementById("quoteTabBtnDynamic");
+  const panelQuote = document.getElementById("quoteTabPanelQuote");
+  const panelDynamic = document.getElementById("quoteTabPanelDynamic");
+
+  const isQuote = activeQuoteModalTab === "quote";
+
+  if (btnQuote) {
+    btnQuote.classList.toggle("active", isQuote);
+    btnQuote.setAttribute("aria-selected", isQuote ? "true" : "false");
+  }
+  if (btnDynamic) {
+    btnDynamic.classList.toggle("active", !isQuote);
+    btnDynamic.setAttribute("aria-selected", !isQuote ? "true" : "false");
+  }
+
+  if (panelQuote) {
+    panelQuote.classList.toggle("active", isQuote);
+    panelQuote.hidden = !isQuote;
+  }
+  if (panelDynamic) {
+    panelDynamic.classList.toggle("active", !isQuote);
+    panelDynamic.hidden = isQuote;
+  }
+}
+
+function closeDailyQuoteDetails() {
+  if (dailyQuoteDetailsModal) dailyQuoteDetailsModal.hidden = true;
+}
+
+function openDailyQuoteDetails(preferredTab) {
+  const quote = App.I18n?.getDailyQuote?.(App.State.selectedDate);
+  if (!quote || !dailyQuoteDetailsModal) return;
+
+  // Tab 1: Cita y autor
+  const textEl = document.getElementById("dailyQuoteDetailsText");
+  const authorEl = document.getElementById("dailyQuoteDetailsAuthor");
+  const reflectionEl = document.getElementById("dailyQuoteDetailsReflection");
+  const periodEl = document.getElementById("dailyQuoteDetailsPeriod");
+  const bioEl = document.getElementById("dailyQuoteDetailsBio");
+  const worksEl = document.getElementById("dailyQuoteDetailsWorks");
+
+  if (textEl) textEl.textContent = `“${quote.text}”`;
+  if (authorEl) authorEl.textContent = `${quote.author} · ${quote.role}`;
+  if (reflectionEl) reflectionEl.textContent = quote.reflection || "";
+  if (periodEl) periodEl.textContent = quote.period;
+  if (bioEl) bioEl.textContent = quote.bio;
+  if (worksEl) worksEl.textContent = quote.works;
+
+  // Tab 2: Dinámica de la semana
+  if (quote.weeklyDynamic) {
+    const lang = App.I18n?.getCurrentLanguage?.() || "es";
+    const weekEl = document.getElementById("dailyQuoteDynamicWeek");
+    const categoryEl = document.getElementById("dailyQuoteDynamicCategory");
+    const titleEl = document.getElementById("dailyQuoteDynamicTitle");
+    const summaryEl = document.getElementById("dailyQuoteDynamicSummary");
+    const whyEl = document.getElementById("dailyQuoteDynamicWhy");
+    const howListEl = document.getElementById("dailyQuoteDynamicHow");
+    const reflectListEl = document.getElementById("dailyQuoteDynamicReflect");
+
+    if (weekEl) weekEl.textContent = lang === "en" ? `Week ${quote.weeklyDynamic.week}` : `Semana ${quote.weeklyDynamic.week}`;
+    if (categoryEl) categoryEl.textContent = quote.weeklyDynamic.category;
+    if (titleEl) titleEl.textContent = quote.weeklyDynamic.title;
+    if (summaryEl) summaryEl.textContent = quote.weeklyDynamic.summary;
+    if (whyEl) whyEl.textContent = quote.weeklyDynamic.whyItMatters;
+
+    if (howListEl) {
+      howListEl.innerHTML = "";
+      (quote.weeklyDynamic.howToApply || []).forEach((stepText) => {
+        const li = document.createElement("li");
+        li.textContent = stepText;
+        howListEl.appendChild(li);
+      });
+    }
+
+    if (reflectListEl) {
+      reflectListEl.innerHTML = "";
+      (quote.weeklyDynamic.reflectionQuestions || []).forEach((qText) => {
+        const li = document.createElement("li");
+        li.textContent = qText;
+        reflectListEl.appendChild(li);
+      });
+    }
+  }
+
+  setQuoteModalTab(preferredTab || activeQuoteModalTab || "quote");
+  dailyQuoteDetailsModal.hidden = false;
+}
+
+function updateDailyQuoteDetailsIfOpen() {
+  if (dailyQuoteDetailsModal && !dailyQuoteDetailsModal.hidden) {
+    openDailyQuoteDetails(activeQuoteModalTab);
+  }
+}
+
+if (dailyQuoteCard) {
+  dailyQuoteCard.addEventListener("click", (e) => {
+    const isPill = e.target.closest("#dailyQuoteCardPill, #dailyQuoteMoreHint");
+    openDailyQuoteDetails(isPill ? "dynamic" : "quote");
+  });
+}
+if (quoteTabBtnQuote) quoteTabBtnQuote.addEventListener("click", () => setQuoteModalTab("quote"));
+if (quoteTabBtnDynamic) quoteTabBtnDynamic.addEventListener("click", () => setQuoteModalTab("dynamic"));
+if (dailyQuoteDetailsCloseBtn) dailyQuoteDetailsCloseBtn.addEventListener("click", closeDailyQuoteDetails);
+if (dailyQuoteDetailsModal) {
+  dailyQuoteDetailsModal.addEventListener("click", (event) => {
+    if (event.target.hasAttribute("data-close-daily-quote")) closeDailyQuoteDetails();
   });
 }
 if (App.Constants.settingsCloseBtn) App.Constants.settingsCloseBtn.addEventListener("click", App.Settings.closeSettings);
@@ -687,6 +806,10 @@ window.App.Main = {
   recordLastUpdate,
   renderLastUpdateIndicator,
   updateDynamicLabels,
+  openDailyQuoteDetails,
+  closeDailyQuoteDetails,
+  setQuoteModalTab,
+  updateDailyQuoteDetailsIfOpen,
   initApplication
 };
 

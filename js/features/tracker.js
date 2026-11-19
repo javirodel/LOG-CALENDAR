@@ -498,7 +498,27 @@ function renderRoutineTracker() {
   const year = parts[0] || 2026;
   const month = parts[1] || 1;
   const daysInMonth = new Date(year, month, 0).getDate();
-  const checksMap = (App.State.state.routineTracker.monthlyChecks && App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth]) || {};
+  const paddedMonth = `${year}-${String(month).padStart(2, "0")}`;
+  const unpaddedMonth = `${year}-${month}`;
+  const allMonthly = App.State.state.routineTracker.monthlyChecks || {};
+  const checksMapPadded = allMonthly[paddedMonth];
+  const checksMapUnpadded = allMonthly[unpaddedMonth];
+  const checksMap = allMonthly[App.State.routineActiveMonth] || checksMapPadded || checksMapUnpadded || {};
+
+  function isHabitCheckedInMap(map, habitId, dayNum) {
+    const sources = [map, checksMapPadded, checksMapUnpadded].filter(Boolean);
+    for (const src of sources) {
+      const entry = src[habitId];
+      if (!entry) continue;
+      if (Array.isArray(entry)) {
+        if (entry.includes(dayNum) || entry.includes(String(dayNum))) return true;
+      } else if (typeof entry === "object" && entry[dayNum]) {
+        return true;
+      }
+      break;
+    }
+    return false;
+  }
 
   // Header Title
   const titleEl = document.getElementById("routineMonthTitle");
@@ -523,7 +543,7 @@ function renderRoutineTracker() {
   for (let d = 1; d <= daysInMonth; d++) {
     donePerDay[d] = 0;
     habits.forEach(h => {
-      if (checksMap[h.id] && checksMap[h.id][d]) {
+      if (isHabitCheckedInMap(checksMap, h.id, d)) {
         donePerDay[d]++;
       }
     });
@@ -533,7 +553,7 @@ function renderRoutineTracker() {
   habits.forEach(h => {
     donePerHabit[h.id] = 0;
     for (let d = 1; d <= daysInMonth; d++) {
-      if (checksMap[h.id] && checksMap[h.id][d]) {
+      if (isHabitCheckedInMap(checksMap, h.id, d)) {
         donePerHabit[h.id]++;
       }
     }
@@ -742,7 +762,10 @@ function renderRoutineMatrixTable(year, month, daysInMonth, habits, checksMap) {
         let weekIdx = weeks.findIndex(w => d >= w.start && d <= w.end);
         const weekNum = weekIdx >= 0 ? Math.min(weeks[weekIdx].num, 5) : 1;
 
-        const isChecked = !!(checksMap[h.id] && checksMap[h.id][d]);
+        const entry = checksMap[h.id];
+        const isChecked = Array.isArray(entry)
+          ? (entry.includes(d) || entry.includes(String(d)))
+          : Boolean(entry && entry[d]);
         bodyHtml += `
           <td class="check-td">
             <input type="checkbox"
@@ -776,10 +799,19 @@ function toggleHabitCheck(habitId, dayNum) {
     App.State.state.routineTracker.monthlyChecks = {};
   }
   if (!App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth]) {
-    App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth] = {};
+    const parts = App.State.routineActiveMonth.split("-").map(Number);
+    const unpadded = parts.length === 2 ? `${parts[0]}-${parts[1]}` : App.State.routineActiveMonth;
+    const padded = parts.length === 2 ? `${parts[0]}-${String(parts[1]).padStart(2, "0")}` : App.State.routineActiveMonth;
+    const existing = App.State.state.routineTracker.monthlyChecks[padded] || App.State.state.routineTracker.monthlyChecks[unpadded];
+    App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth] = existing ? { ...existing } : {};
   }
   if (!App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId]) {
     App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId] = {};
+  } else if (Array.isArray(App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId])) {
+    const arr = App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId];
+    const obj = {};
+    arr.forEach(d => { const n = Number(d); if (n > 0) obj[n] = true; });
+    App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId] = obj;
   }
 
   const current = !!App.State.state.routineTracker.monthlyChecks[App.State.routineActiveMonth][habitId][dayNum];
@@ -815,7 +847,10 @@ function updateHabitGoalInline(habitId, newGoalValue) {
     });
     App.Storage.saveState();
     renderRoutineTracker();
-    App.Utils.showToast(`Objetivo de "${habit.name}" actualizado a ${val} días`);
+    App.Utils.showToast(App.I18n?.text(
+      `Objetivo de "${habit.name}" actualizado a ${val} días`,
+      `Target for "${habit.name}" updated to ${val} days`
+    ));
   }
 }
 
@@ -980,10 +1015,11 @@ function hasMonthHabitChecks(mKey) {
   const checks = allMonthly[key1] || allMonthly[key2] || allMonthly[key3];
   if (!checks || typeof checks !== "object") return false;
   const activeHabitIds = new Set((App.State.state?.routineTracker?.habits || []).map((habit) => habit.id));
-  return Object.entries(checks).some(([habitId, habitDays]) =>
-    activeHabitIds.has(habitId) &&
-    habitDays && typeof habitDays === "object" && Object.values(habitDays).some(val => !!val)
-  );
+  return Object.entries(checks).some(([habitId, habitDays]) => {
+    if (!activeHabitIds.has(habitId) || !habitDays) return false;
+    if (Array.isArray(habitDays)) return habitDays.length > 0;
+    return typeof habitDays === "object" && Object.values(habitDays).some(val => !!val);
+  });
 }
 
 function getRoutineMonthStats(mKey, habits) {
@@ -1010,9 +1046,13 @@ function getRoutineMonthStats(mKey, habits) {
 
   habits.forEach(h => {
     let done = 0;
-    const hChecks = checksMap[h.id] || {};
+    const hChecks = checksMap[h.id];
+    const isArr = Array.isArray(hChecks);
     for (let d = 1; d <= daysInMonth; d++) {
-      if (hChecks[d]) {
+      const checked = isArr
+        ? (hChecks.includes(d) || hChecks.includes(String(d)))
+        : Boolean(hChecks && hChecks[d]);
+      if (checked) {
         done++;
         activeDaysSet.add(d);
         donePerDay[d]++;
