@@ -4,6 +4,15 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y este proyecto se adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
+## [4.2.1] - 2026-11-30
+
+### Changed
+- **Porcentaje real sin tope del 100% en Top Hábitos del mes (`js/features/tracker.js`)**:
+  - Eliminado el límite fijo del 100% en el ranking de **Top Hábitos Diarios** (`renderRoutineRanking`), en el listado de **Resumen de Rutina** (`renderRoutineOverview`) y en los hábitos destacados del **histórico mensual** (`calculateMonthHabitStats`).
+  - Cuando un hábito supera los días objetivo establecidos en el mes, ahora muestra el porcentaje real alcanzado por encima del 100% (p. ej., `125%`, `150%`), manteniendo las barras de progreso visuales acotadas al 100% para preservar la maquetación.
+  - Ajustado el ancho mínimo del indicador de porcentaje en `styles.css` y `js/features/tracker.js` para mostrar correctamente cifras de tres dígitos.
+- **Service Worker y Versionado**: sincronización de versión global a `4.2.1` y actualización de caché PWA a `log-calendar-pwa-v4.2.1`.
+
 ## [4.2.0] - 2026-11-01
 
 ### Added

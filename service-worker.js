@@ -1,10 +1,10 @@
 /* ====================================================================
-  LOG CALENDAR - PWA Service Worker (v4.2.0)
+  LOG CALENDAR - PWA Service Worker (v4.2.1)
    Offline Support & Network-First Cache Strategy
    Zero interference with File System Access API or IndexedDB
    ==================================================================== */
 
-const CACHE_NAME = "log-calendar-pwa-v4.2.0";
+const CACHE_NAME = "log-calendar-pwa-v4.2.1";
 
 const PRECACHE_ASSETS = [
   "./",

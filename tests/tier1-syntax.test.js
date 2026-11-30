@@ -320,7 +320,7 @@ describe('Tier 1: Syntax & Static Integrity', () => {
     }
   });
 
-  test('Release v4.2.0: Version number must be strictly synchronized across all core files', () => {
+  test('Release v4.2.1: Version number must be strictly synchronized across all core files', () => {
     const versionPath = path.join(PROJECT_ROOT, 'assets', 'version.json');
     const versionJson = JSON.parse(fs.readFileSync(versionPath, 'utf8'));
 
@@ -338,7 +338,7 @@ describe('Tier 1: Syntax & Static Integrity', () => {
     assert.ok(constantsMatch, 'constants.js must declare APP_VERSION');
     assert.ok(swMatch, 'service-worker.js must declare CACHE_NAME with version');
 
-    const expectedVersion = '4.2.0';
+    const expectedVersion = '4.2.1';
     assert.strictEqual(versionJson.version, expectedVersion, 'assets/version.json version mismatch');
     assert.strictEqual(constantsMatch[1], expectedVersion, 'js/core/constants.js APP_VERSION mismatch');
     assert.strictEqual(swMatch[1], expectedVersion, 'service-worker.js CACHE_NAME mismatch');

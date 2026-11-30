@@ -803,6 +803,39 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
       teardown();
     });
 
+    test('Top habits ranking and overview display uncapped percentage (>100%) when monthly goal is exceeded', () => {
+      const { App, document, teardown } = setupFullApp();
+      const state = App.State.state;
+
+      const checks15 = {};
+      for (let d = 1; d <= 15; d++) checks15[d] = true;
+
+      state.routineTracker = {
+        activeMonth: '2026-11',
+        habits: [
+          { id: 'h1', emoji: '💧', name: 'Agua', goal: 10 },
+          { id: 'h2', emoji: '📖', name: 'Lectura', goal: 12 }
+        ],
+        monthlyChecks: {
+          '2026-11': {
+            h1: checks15,
+            h2: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+          }
+        }
+      };
+
+      App.Tracker.renderRoutineTracker();
+
+      const rankingList = document.getElementById('rankingList');
+      const overviewList = document.getElementById('habitOverviewList');
+
+      assert.ok(rankingList.innerHTML.includes('15/10') && rankingList.innerHTML.includes('150%'), 'Ranking list must show 15/10 · 150% when goal is exceeded');
+      assert.ok(overviewList.innerHTML.includes('150%'), 'Overview list must show 150% when goal is exceeded');
+      assert.ok(overviewList.innerHTML.includes('width: 100%'), 'Overview inline progress bar width must remain capped at 100%');
+
+      teardown();
+    });
+
   });
 
   // =========================================================================

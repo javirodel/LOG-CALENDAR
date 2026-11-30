@@ -948,7 +948,7 @@ function renderRoutineOverview(grandDone, grandGoal, globalPct, habits, donePerH
     habits.forEach(h => {
       const goal = Math.min(daysInMonth, Math.max(1, Number(h.goal) || daysInMonth));
       const done = donePerHabit[h.id] || 0;
-      const pct = goal > 0 ? Math.min(100, Math.round((done / goal) * 100)) : 0;
+      const pct = goal > 0 ? Math.round((done / goal) * 100) : 0;
 
       listHtml += `
         <div class="habit-overview-item">
@@ -958,9 +958,9 @@ function renderRoutineOverview(grandDone, grandGoal, globalPct, habits, donePerH
           </span>
           <div class="habit-info-stats">
             <span class="habit-stat-badge" title="${isEn ? "Logged / monthly target" : "Registros / objetivo mensual"}">${done} / ${goal}</span>
-            <span style="font-size:0.75rem; font-weight:800; color:var(--accent-dark); width:34px; text-align:right;">${pct}%</span>
+            <span style="font-size:0.75rem; font-weight:800; color:var(--accent-dark); min-width:34px; text-align:right;">${pct}%</span>
             <div class="habit-inline-bar">
-              <div class="habit-inline-fill" style="width: ${pct}%;"></div>
+              <div class="habit-inline-fill" style="width: ${Math.min(100, pct)}%;"></div>
             </div>
           </div>
         </div>
@@ -979,9 +979,9 @@ function renderRoutineRanking(habits, donePerHabit, daysInMonth) {
   const sorted = habits.map(h => {
     const goal = Math.min(daysInMonth, Math.max(1, Number(h.goal) || daysInMonth));
     const done = donePerHabit[h.id] || 0;
-    const pct = goal > 0 ? Math.min(100, (done / goal) * 100) : 0;
+    const pct = goal > 0 ? (done / goal) * 100 : 0;
     return { ...h, done, goal, pct };
-  }).sort((a, b) => b.pct - a.pct);
+  }).sort((a, b) => b.pct - a.pct || b.done - a.done);
 
   let html = "";
   sorted.forEach((h, index) => {
@@ -1061,7 +1061,7 @@ function getRoutineMonthStats(mKey, habits) {
     const goal = Math.min(daysInMonth, Math.max(1, Number(h.goal) || daysInMonth));
     grandDone += done;
     grandGoal += goal;
-    const pct = goal > 0 ? Math.min(100, (done / goal) * 100) : 0;
+    const pct = goal > 0 ? (done / goal) * 100 : 0;
     habitPerformances.push({ habit: h, done, goal, pct });
   });
 

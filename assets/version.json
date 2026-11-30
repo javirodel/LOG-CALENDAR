@@ -1,5 +1,5 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "releaseUrl": "https://github.com/javirodel/LOG-CALENDAR/releases/latest",
-  "changelogSummary": "LOG of Growth v4.2.0: Experiencia Monthly Wrapped con informe estilo Spotify de estudio y hábitos, ventana de novedad en el perfil y archivo histórico. Nueva vista conmutable de 1 o 2 meses y ajuste del desplazamiento bimestral del calendario."
+  "changelogSummary": "LOG of Growth v4.2.1: El porcentaje de cumplimiento en el Top Hábitos del mes y en el resumen e histórico de rutinas ya no se limita al 100% y muestra el porcentaje real superado cuando se excede el objetivo mensual."
 }
