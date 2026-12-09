@@ -5864,13 +5864,14 @@
         navGoals: "Metas",
         navSubjects: "Materias",
         navPeriods: "Cursos",
-        navStorage: "Disco",
+        navStorage: "Datos",
         navAbout: "Acerca",
         navStudy: "Estudio",
+        navWeekly: "Semanal",
         navHabits: "Hábitos"
       },
       settings: {
-        identityTitle: "👤 Identidad del Perfil",
+        identityTitle: "Identidad del Perfil",
         identityHelp: "Personaliza tu nombre, foto de perfil, rol y enfoque de productividad.",
         profileNameLabel: "Nombre del perfil",
         profileRoleLabel: "Rol / Ocupación (ej. Estudiante, Opositor, Investigador)",
@@ -5878,7 +5879,7 @@
         profileAccentLabel: "Color principal de acento",
         saveProfileBtn: "Guardar cambios del perfil",
 
-        appearanceTitle: "🎨 Aspecto & Visualización",
+        appearanceTitle: "Aspecto y Visualización",
         appearanceHelp: "Configura el tema visual, paleta de colores, densidad del calendario y preferencias de uso.",
         themeModeLabel: "Tema visual de la interfaz",
         themeSystem: "🖥️ Por defecto del sistema",
@@ -5898,13 +5899,13 @@
         paletteCyberpunk: "Cyberpunk Pink (Rosa neón)",
         paletteCustom: "Personalizado (Color propio)",
         customAccentHelp: "Color distintivo para botones, resaltados y cálculo del mapa de calor si eliges personalizado.",
-        subgroupVisual: "🎨 Tema & Paleta Cromática",
+        subgroupVisual: "Tema y Paleta Cromática",
         subgroupVisualHelp: "Personaliza el estilo visual, contraste y colores del calendario.",
-        subgroupInteractive: "🌐 Idioma & Experiencia Interactiva",
+        subgroupInteractive: "Idioma y Experiencia Interactiva",
         subgroupInteractiveHelp: "Configura el idioma de la app y la respuesta háptica y motivacional.",
-        subgroupTrackpad: "🎛️ Ergonomía & Navegación Trackpad",
+        subgroupTrackpad: "Ergonomía y Navegación Trackpad",
         subgroupTrackpadHelp: "Ajusta la respuesta al deslizar con dos dedos entre vistas.",
-        subgroupTimeAndNaming: "⏱️ Registro de Tiempo & Nombres Personalizados",
+        subgroupTimeAndNaming: "Registro de Tiempo y Nombres Personalizados",
         subgroupTimeAndNamingHelp: "Define el formato de entrada de tiempo, terminología y umbrales de intensidad.",
         namingBlockTitle: "Nombres personalizados de actividades",
         heatLevelsBlockTitle: "Umbrales de intensidad del mapa de calor (horas)",
@@ -5948,22 +5949,30 @@
         level4Hours: "Horas nivel 4",
         saveAppearanceBtn: "Guardar preferencias de aspecto",
 
-        goalsTitle: "⏱️ Objetivos de Tiempo (Metas)",
+        goalsTitle: "Objetivos de Tiempo",
         goalsHelp: "Define las horas de dedicación diaria general y objetivos por cada asignatura y hobby.",
         dailyGoalLabel: "Objetivo diario general (horas/día)",
         saveGoalsBtn: "Guardar objetivos",
 
-        subjectsTitle: "📚 Asignaturas & Hobbies",
+        subjectsTitle: "Asignaturas y Hobbies",
         subjectsHelp: "Administra tus materias académicas y proyectos personales.",
         addSubjectBtn: "Añadir asignatura",
         addTrackBtn: "Añadir hobby",
 
-        periodsTitle: "📅 Cursos Académicos & Evaluaciones",
+        periodsTitle: "Cursos Académicos y Evaluaciones",
         periodsHelp: "Periodos temporales con asignaturas y objetivos acotados.",
         addPeriodBtn: "Añadir curso académico",
 
-        storageTitle: "💾 Almacenamiento Local en Disco (Local-First)",
-        storageHelp: "Conecta una carpeta física de tu disco duro para persistir tus datos sin límite de 5 MB.",
+        storageTitle: "Almacenamiento y Copias de Seguridad",
+        storageHelp: "Tus datos son 100% privados y locales. Revisa dónde se guardan y haz copias de seguridad periódicas.",
+        browserStorageTitle: "Importante: tus datos y progreso se guardan en este navegador",
+        browserStorageLead: "LOG Calendar guarda tus horas, asignaturas, hábitos, notas y ajustes localmente en el almacenamiento del navegador (localStorage), sin nube ni cuentas externas.",
+        browserStorageRiskBrowser: "Cambiar de navegador predeterminado: si abres el archivo de LOG Calendar en otro navegador distinto (por ejemplo, pasar de Chrome a Edge, Safari o Firefox), tus datos no aparecerán porque cada navegador aísla su propio almacenamiento.",
+        browserStorageRiskClear: "Borrar datos del navegador: limpiar cookies, caché o datos de sitios del navegador puede eliminar permanentemente todo tu progreso guardado.",
+        browserStorageAdvice: "Recomendación: exporta una copia de seguridad en JSON de vez en cuando con el botón inferior. Así podrás restaurar tu progreso o llevarlo a otro navegador o equipo en segundos.",
+        manualBackupsTitle: "Copias de Seguridad Manuales (JSON)",
+        manualBackupsHelp: "Exporta o importa una copia completa de tu perfil actual en un archivo .json para mantener tu progreso siempre a salvo.",
+        diskSyncTitle: "Sincronización con Carpeta Local en Disco (Opcional)",
         storageStatusBrowser: "Almacenamiento del Navegador (localStorage)",
         storageStatusConnected: "Carpeta física vinculada",
         storageConnectBtn: "📂 Conectar Carpeta Local en Disco",
@@ -5974,7 +5983,7 @@
         dangerZoneHelp: "Al restablecer se borrarán todas las asignaturas, notas y eventos del perfil actual.",
         dangerResetBtn: "Restablecer datos del perfil",
 
-        aboutTitle: "ℹ️ Acerca de LOG Calendar",
+        aboutTitle: "Acerca de LOG Calendar",
         aboutHelp: "Información técnica, privacidad y arquitectura de la aplicación.",
         versionTag: "Versión {version}",
         aboutDesc: "Aplicación web Local-First diseñada para optimizar el estudio, el seguimiento de hábitos y el bienestar personal con privacidad total.",
@@ -6090,26 +6099,70 @@
         cancelBtn: "Cancelar"
       },
       tutorial: {
+        welcomeTitle: "¿Primera vez en LOG Calendar?",
+        welcomeDuration: "Guía rápida · 1 min",
+        welcomeDesc: "Aprende a meter horas, crear o renombrar asignaturas y proyectos, y proteger tus datos guardados en el navegador.",
+        welcomeStartBtn: "Hacer tutorial",
+        welcomeNeverBtn: "No mostrar nunca más",
+        welcomeCloseNow: "Cerrar por ahora",
+        welcomeDismissedToast: "Aviso oculto. Siempre puedes abrir el tutorial desde Perfil → Ajustes.",
         bannerTitle: "Tutorial Guiado Interactivo",
-        bannerHelp: "Aprende en 2 minutos a utilizar el calendario anual, el registro rápido de horas, el tracker de hábitos, tus métricas de progreso y el almacenamiento local.",
+        bannerHelp: "Repasa en 1 minuto cómo meter horas y sumas rápidas, crear o renombrar asignaturas y proyectos, llevar hábitos y hacer copias de seguridad.",
         startBtn: "🎓 Iniciar Tutorial Guiado",
         exitBtn: "Salir",
         skipBtn: "Saltar",
         prevBtn: "Anterior",
-        nextBtn: "Siguiente",
-        finishBtn: "¡Entendido! Finalizar",
+        nextBtn: "Siguiente →",
+        finishBtn: "¡Entendido! Finalizar ✓",
+        closeAria: "Cerrar tutorial",
         stepCount: "Paso {current} de {total}",
-        switchDemoBtn: "👤 Cambiar al Perfil de Ejemplo",
-        step1Title: "📅 Calendario y Vista General de Consistencia",
-        step1Desc: "Tu mapa anual de actividad en un vistazo. Cada celda intensifica su color según las horas dedicadas a tus materias o proyectos, mostrando visualmente tu consistencia y ritmo de trabajo a lo largo de los meses.",
-        step2Title: "⏱️ Selección de Día y Registro Rápido",
-        step2Desc: "Haz clic en cualquier día para abrir el panel lateral. Añade horas rápidamente con los botones <strong>+1h / +30m</strong>, valora tu satisfacción con estrellas, añade notas reflexivas y organiza tareas pendientes.",
-        step3Title: "📋 Hábitos y Tracker de Rutinas Semanales",
-        step3Desc: "Construye constancia diaria registrando tus rutinas clave (lectura, hidratación, repaso, ejercicio). Marca casillas con un solo clic y visualiza el porcentaje de cumplimiento y rachas activas.",
-        step4Title: "📊 Métricas, Balance y Analítica de Progreso",
-        step4Desc: "Profundiza en tus estadísticas globales: distribución de tiempo por asignatura, días pico de rendimiento, rachas históricas y recomendaciones inteligentes para equilibrar tu esfuerzo.",
-        step5Title: "⚙️ Ajustes y Respaldo Local de Datos",
-        step5Desc: "Personaliza el tema visual (incluyendo el modo <strong>OLED puro</strong>), gestiona tus perfiles y conecta carpetas del sistema para guardar copias de seguridad físicas en JSON con total privacidad <em>Local-First</em>."
+        switchDemoBtn: "👤 Probar Perfil de Ejemplo ahora",
+        backToProfileBtn: "↩ Volver a mi perfil anterior",
+        switchedToDemoToast: "Cambiado al Perfil de Ejemplo (Demo).",
+        switchedBackToast: "Has vuelto a tu perfil anterior.",
+        step1Title: "📅 1. Tu mapa anual de actividad",
+        step1Desc: "Cada día muestra un color más intenso cuantas más horas registras y marca con pequeños puntos tus eventos importantes.",
+        step1Tips: [
+          "Haz clic en cualquier día para seleccionarlo y editarlo en el panel derecho.",
+          "Muévete entre meses con las flechas <strong>‹ ›</strong> o deslizando con dos dedos en el trackpad.",
+          "En <strong>Perfil → Ajustes → Aspecto</strong> puedes elegir ver <strong>1 o 2 meses</strong>, temas (incluido <strong>OLED</strong>) y colores."
+        ],
+        step2Title: "⏱️ 2. Cómo meter horas, eventos y notas",
+        step2Desc: "Desde el panel del día anotas tu tiempo de estudio o trabajo, añades notas rápidas y valoras tu jornada de 1 a 5 estrellas.",
+        step2Tips: [
+          "<strong>Meter tiempo:</strong> escribe horas en decimal (ej. <code>1.5</code>) o en <code>h:mm</code> (ej. <code>1:30</code>) según tu ajuste. Pulsa <kbd>Enter</kbd> o sal del campo para guardar al instante.",
+          "<strong>Sumar sesiones:</strong> escribe <code>+0.5</code> o <code>+:30</code> para sumarlo al total del día, o <code>1:00 +:45</code> para ver el desglose al pasar el ratón.",
+          "<strong>Más detalles:</strong> usa <strong>+ Añadir</strong> si aún no tienes materias creadas, o <strong>Añadir evento</strong> para exámenes, entregas y avisos."
+        ],
+        step3Title: "📚 3. Crear, editar y renombrar asignaturas o proyectos",
+        step3Desc: "Adapta LOG Calendar a tu vida: aquí gestionas tus asignaturas o proyectos y hobbies, con su propio color y dificultad.",
+        step3Tips: [
+          "<strong>Crear o cambiar:</strong> pulsa <strong>Añadir asignatura / hobby</strong> para crear uno nuevo, o usa <strong>✎</strong> para cambiar nombre, color, descripción o dificultad (1–5) y <strong>🗑</strong> para borrarlo.",
+          "<strong>Cambiar “Asignaturas” por “Proyectos”, “Clientes”, etc.:</strong> haz <strong>doble clic</strong> sobre el título <em>Asignaturas</em> o <em>Hobbies</em> (aquí o en el panel del día) para renombrarlos al instante.",
+          "<strong>Formato y cursos:</strong> en <strong>Aspecto</strong> también puedes editar esos nombres y cambiar entre decimal y <code>h:mm</code>; en <strong>Cursos</strong> agrupas materias por trimestre o curso."
+        ],
+        step4Title: "📋 4. Hábitos diarios y rutinas",
+        step4Desc: "En la pestaña <strong>Tracker</strong> del menú inferior llevas tus rutinas del mes en una matriz visual de un solo vistazo.",
+        step4Tips: [
+          "Pulsa <strong>+ Añadir Hábito</strong> para crear rutinas con su emoji y meta mensual de días.",
+          "Marca o desmarca cada casilla del día con un clic; las gráficas de tendencia, anillo y ranking se actualizan solas.",
+          "Pulsa <strong>✎</strong> junto a un hábito para editarlo o ajusta su objetivo directamente en la tabla."
+        ],
+        step5Title: "📊 5. Analítica, perfiles y Modo Ejemplo",
+        step5Desc: "Consulta tus informes de estudio, hábitos y comparativas semanales, o crea varios perfiles independientes (por curso, oposición o trabajo).",
+        step5Tips: [
+          "Haz clic en cualquier tarjeta de métrica para ver qué mide, cómo se calcula y consejos prácticos.",
+          "Usa el selector superior de perfil para crear plantillas nuevas o probar el <strong>Perfil de Ejemplo (Demo)</strong> sin tocar tus datos reales."
+        ],
+        step6Title: "💾 6. Dónde se guardan tus datos y copias de seguridad",
+        step6Desc: "Todo funciona 100% en local y sin cuentas en la nube. Por eso es clave saber dónde vive tu progreso y cómo respaldarlo.",
+        step6WarningTitle: "⚠️ Importante: tus datos se guardan en este navegador",
+        step6Warning: "Tus horas, asignaturas y hábitos se guardan en el almacenamiento local del navegador (<code>localStorage</code>). Si cambias de navegador predeterminado al abrir el archivo o borras los datos del navegador, tu progreso no aparecerá o podría eliminarse.",
+        step6Tips: [
+          "<strong>Haz copias de seguridad:</strong> pulsa <strong>Exportar Datos (JSON)</strong> de vez en cuando para guardar un archivo con todo tu progreso (y restaurarlo cuando quieras con <strong>Importar</strong>).",
+          "<strong>Carpeta en disco (opcional):</strong> si tu navegador lo permite, puedes vincular una carpeta local para guardar archivos JSON automáticamente.",
+          "Puedes volver a abrir este tutorial cuando quieras desde <strong>Perfil → Ajustes → Identidad</strong> o <strong>Acerca</strong>."
+        ]
       },
       badges: {
         unstoppable: { title: "Imparable", desc: "Racha activa de {n} días consecutivos." },
@@ -6525,13 +6578,14 @@
         navGoals: "Goals",
         navSubjects: "Subjects",
         navPeriods: "Periods",
-        navStorage: "Disk",
+        navStorage: "Storage",
         navAbout: "About",
         navStudy: "Study",
+        navWeekly: "Weekly",
         navHabits: "Habits"
       },
       settings: {
-        identityTitle: "👤 Profile Identity",
+        identityTitle: "Profile Identity",
         identityHelp: "Customize your name, profile photo, role, and productivity focus.",
         profileNameLabel: "Profile name",
         profileRoleLabel: "Role / Occupation (e.g. Student, Researcher, Creator)",
@@ -6539,7 +6593,7 @@
         profileAccentLabel: "Primary accent color",
         saveProfileBtn: "Save profile changes",
 
-        appearanceTitle: "🎨 Appearance & Display",
+        appearanceTitle: "Appearance & Display",
         appearanceHelp: "Configure visual theme, heatmap palette, calendar density, and usage preferences.",
         themeModeLabel: "Interface Visual Theme",
         themeSystem: "🖥️ System default",
@@ -6559,13 +6613,13 @@
         paletteCyberpunk: "Cyberpunk Pink (Neon pink)",
         paletteCustom: "Custom (Own color)",
         customAccentHelp: "Distinctive color for buttons, highlights and heatmap calculation if you choose custom.",
-        subgroupVisual: "🎨 Theme & Color Palette",
+        subgroupVisual: "Theme & Color Palette",
         subgroupVisualHelp: "Customize visual style, contrast and calendar colors.",
-        subgroupInteractive: "🌐 Language & Interactive Experience",
+        subgroupInteractive: "Language & Interactive Experience",
         subgroupInteractiveHelp: "Configure app language, haptic feedback and motivation.",
-        subgroupTrackpad: "🎛️ Ergonomics & Trackpad Navigation",
+        subgroupTrackpad: "Ergonomics & Trackpad Navigation",
         subgroupTrackpadHelp: "Adjust two-finger swipe response between views.",
-        subgroupTimeAndNaming: "⏱️ Time Tracking & Custom Naming",
+        subgroupTimeAndNaming: "Time Tracking & Custom Naming",
         subgroupTimeAndNamingHelp: "Define time entry format, terminology and intensity thresholds.",
         namingBlockTitle: "Custom activity names",
         heatLevelsBlockTitle: "Heatmap intensity thresholds (hours)",
@@ -6609,22 +6663,30 @@
         level4Hours: "Level 4 hours",
         saveAppearanceBtn: "Save appearance preferences",
 
-        goalsTitle: "⏱️ Time Goals & Targets",
+        goalsTitle: "Time Goals & Targets",
         goalsHelp: "Define overall daily study hours and specific targets per subject and hobby.",
         dailyGoalLabel: "Overall daily target (hours/day)",
         saveGoalsBtn: "Save goals",
 
-        subjectsTitle: "📚 Subjects & Hobbies",
+        subjectsTitle: "Subjects & Hobbies",
         subjectsHelp: "Manage your academic courses and personal development tracks.",
         addSubjectBtn: "Add subject",
         addTrackBtn: "Add hobby",
 
-        periodsTitle: "📅 Academic Terms & Periods",
+        periodsTitle: "Academic Terms & Periods",
         periodsHelp: "Time-bound periods with defined subjects and targets.",
         addPeriodBtn: "Add academic term",
 
-        storageTitle: "💾 Local Disk Storage (Local-First)",
-        storageHelp: "Connect a local disk folder to persist your data without any 5 MB limit.",
+        storageTitle: "Storage & Backups",
+        storageHelp: "Your data is 100% private and local. Review where it is stored and keep regular backups.",
+        browserStorageTitle: "Important: your data and progress are stored in this browser",
+        browserStorageLead: "LOG Calendar stores your hours, subjects, habits, notes, and settings locally in this browser's storage (localStorage), with no cloud or external accounts.",
+        browserStorageRiskBrowser: "Changing your default browser: if you open the LOG Calendar file in a different browser (e.g. switching between Chrome, Edge, Safari, or Firefox), your data will not appear because each browser keeps separate storage.",
+        browserStorageRiskClear: "Clearing browser data: wiping browser cookies, cache, or site data can permanently delete all of your saved progress.",
+        browserStorageAdvice: "Recommendation: export a JSON backup periodically using the button below so you can restore your progress or move it to another browser or device in seconds.",
+        manualBackupsTitle: "Manual Backups (JSON)",
+        manualBackupsHelp: "Export or import a full backup of your active profile as a .json file to keep your progress safe.",
+        diskSyncTitle: "Local Disk Folder Sync (Optional)",
         storageStatusBrowser: "Browser Storage (localStorage)",
         storageStatusConnected: "Linked physical disk folder",
         storageConnectBtn: "📂 Connect Local Disk Folder",
@@ -6635,7 +6697,7 @@
         dangerZoneHelp: "Resetting will clear all subjects, notes, and events for the active profile.",
         dangerResetBtn: "Reset profile data",
 
-        aboutTitle: "ℹ️ About LOG Calendar",
+        aboutTitle: "About LOG Calendar",
         aboutHelp: "Technical details, privacy philosophy, and local-first architecture.",
         versionTag: "Version {version}",
         aboutDesc: "Local-First web application designed to optimize study, habit consistency, and personal well-being with total privacy.",
@@ -6751,26 +6813,70 @@
         cancelBtn: "Cancel"
       },
       tutorial: {
+        welcomeTitle: "First time in LOG Calendar?",
+        welcomeDuration: "Quick tour · 1 min",
+        welcomeDesc: "Learn how to log hours, add or rename subjects and projects, and protect your browser-saved data.",
+        welcomeStartBtn: "Start tour",
+        welcomeNeverBtn: "Don't show again",
+        welcomeCloseNow: "Close for now",
+        welcomeDismissedToast: "Banner hidden. You can reopen the tutorial anytime in Profile → Settings.",
         bannerTitle: "Interactive Guided Tour",
-        bannerHelp: "Learn in 2 minutes how to navigate your calendar, log study hours, track weekly habits, analyze metrics, and manage local data backups.",
+        bannerHelp: "Review in 1 minute how to log hours and quick sums, add or rename subjects and projects, track habits, and back up your data.",
         startBtn: "🎓 Start Guided Tour",
         exitBtn: "Exit",
         skipBtn: "Skip",
         prevBtn: "Previous",
-        nextBtn: "Next",
-        finishBtn: "Got it! Finish",
+        nextBtn: "Next →",
+        finishBtn: "Got it! Finish ✓",
+        closeAria: "Close tutorial",
         stepCount: "Step {current} of {total}",
-        switchDemoBtn: "👤 Switch to Demo Profile",
-        step1Title: "📅 Calendar & Consistency Heatmap",
-        step1Desc: "Your entire year of focus at a glance. Each cell deepens in color intensity based on hours logged in your subjects, giving you immediate visual feedback on your consistency across the year.",
-        step2Title: "⏱️ Day Selection & Rapid Time Logging",
-        step2Desc: "Click any calendar day to open this side panel. Log hours instantly using <strong>+1h / +30m</strong> quick buttons, rate your daily satisfaction with stars, record thoughts, and track tasks.",
-        step3Title: "📋 Habits & Weekly Routine Tracker",
-        step3Desc: "Build sustainable habits by tracking your essential routines (reading, hydration, fitness, deep study). Check off daily goals in one click to watch your consistency percentages grow.",
-        step4Title: "📊 Metrics, Balance & Progress Analytics",
-        step4Desc: "Explore deep analytics into your focus habits: subject distribution charts, peak productivity days, historical streaks, and automated insights designed to help you study smarter.",
-        step5Title: "⚙️ Settings & Local-First Data Backup",
-        step5Desc: "Tailor your experience with custom themes (including pure <strong>OLED black</strong>), manage study profiles, and connect local directories for private, offline JSON data backups."
+        switchDemoBtn: "👤 Try Demo Profile now",
+        backToProfileBtn: "↩ Back to my previous profile",
+        switchedToDemoToast: "Switched to Demo Profile.",
+        switchedBackToast: "Returned to your previous profile.",
+        step1Title: "📅 1. Your yearly activity map",
+        step1Desc: "Each day deepens in color as you log more hours and shows small dots for important events.",
+        step1Tips: [
+          "Click any day to select it and edit its hours, notes, and events in the right-hand panel.",
+          "Move between months with the <strong>‹ ›</strong> arrows or by swiping horizontally on a trackpad.",
+          "In <strong>Profile → Settings → Appearance</strong> you can switch between <strong>1 or 2 months</strong>, themes (including <strong>OLED</strong>), and palettes."
+        ],
+        step2Title: "⏱️ 2. Logging hours, events & notes",
+        step2Desc: "Use the day panel to log time on each item, write quick notes, add key events, and rate your day from 1 to 5 stars.",
+        step2Tips: [
+          "<strong>Enter time:</strong> type hours as decimals (e.g. <code>1.5</code>) or <code>h:mm</code> (e.g. <code>1:30</code>) depending on your setting. Press <kbd>Enter</kbd> or leave the field to auto-save.",
+          "<strong>Add up sessions:</strong> type <code>+0.5</code> or <code>+:30</code> to add to today's total, or <code>1:00 +:45</code> to keep a hover breakdown.",
+          "<strong>More details:</strong> click <strong>+ Add</strong> if you haven't created any items yet, or <strong>Add event</strong> for exams, deadlines, and reminders."
+        ],
+        step3Title: "📚 3. Add, edit & rename subjects or projects",
+        step3Desc: "Tailor LOG Calendar to your workflow: create your own subjects or projects and hobbies with custom colors and difficulty.",
+        step3Tips: [
+          "<strong>Create or edit:</strong> click <strong>Add subject / hobby</strong> to create one, or use <strong>✎</strong> to update its name, color, description, or difficulty (1–5) and <strong>🗑</strong> to remove it.",
+          "<strong>Rename “Subjects” to “Projects”, “Clients”, etc.:</strong> <strong>double-click</strong> the <em>Subjects</em> or <em>Hobbies</em> heading (here or in the day panel) to rename them anytime.",
+          "<strong>Time format & terms:</strong> you can also edit labels and switch between decimal and <code>h:mm</code> in <strong>Appearance</strong>, or group items into <strong>Periods</strong>."
+        ],
+        step4Title: "📋 4. Daily habits & routines",
+        step4Desc: "In the <strong>Tracker</strong> tab on the bottom dock, track your daily routines in a clean monthly matrix.",
+        step4Tips: [
+          "Click <strong>+ Add Habit</strong> to create a routine with an emoji and a monthly day target.",
+          "Toggle any day cell with one click—the daily trend chart, completion ring, and ranking update live.",
+          "Click <strong>✎</strong> next to a habit to edit it, or adjust its monthly goal inline in the table."
+        ],
+        step5Title: "📊 5. Analytics, profiles & Demo mode",
+        step5Desc: "Explore your study, weekly, and habit insights, or keep separate profiles for different semesters, jobs, or goals.",
+        step5Tips: [
+          "Click any metric card to inspect what it measures, how it's calculated, and tailored tips.",
+          "Use the top profile selector to start from templates or explore the <strong>Demo Profile</strong> without touching your real data."
+        ],
+        step6Title: "💾 6. Where your data lives & backups",
+        step6Desc: "Everything runs 100% locally with no cloud account. Knowing where your progress is saved keeps it safe.",
+        step6WarningTitle: "⚠️ Important: your data is stored in this browser",
+        step6Warning: "Your hours, subjects, and habits are saved in this browser's storage (<code>localStorage</code>). Opening the file in a different browser or clearing browser site data can hide or erase your progress.",
+        step6Tips: [
+          "<strong>Back up regularly:</strong> click <strong>Export Data (JSON)</strong> periodically to save a full backup file you can restore anytime via <strong>Import</strong>.",
+          "<strong>Local disk folder (optional):</strong> in supported browsers you can link a folder to sync JSON files automatically.",
+          "You can reopen this tutorial anytime from <strong>Profile → Settings → Identity</strong> or <strong>About</strong>."
+        ]
       },
       badges: {
         unstoppable: { title: "Unstoppable", desc: "Active streak of {n} consecutive days." },
@@ -8666,6 +8772,9 @@
     }
     if (App.Stats && typeof App.Stats.updateMetricDetailsIfOpen === "function") {
       App.Stats.updateMetricDetailsIfOpen();
+    }
+    if (App.Tutorial && typeof App.Tutorial.refreshIfActive === "function") {
+      App.Tutorial.refreshIfActive();
     }
   }
 

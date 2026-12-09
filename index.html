@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="manifest" href="assets/manifest.webmanifest">
     <meta id="themeColorMeta" name="theme-color" content="#f7f8fb">
+    <meta name="color-scheme" content="light dark">
     <script>
       (function() {
         try {
@@ -62,6 +63,25 @@
           </div>
         </div>
       </header>
+
+      <!-- BLOQUE DE BIENVENIDA Y TUTORIAL (PRIMERA VISITA) -->
+      <section id="onboardingTutorialBanner" class="onboarding-welcome-banner" role="region" aria-labelledby="onboardingWelcomeTitle" hidden>
+        <div class="onboarding-welcome-content">
+          <div class="onboarding-welcome-icon" aria-hidden="true">🧭</div>
+          <div class="onboarding-welcome-copy">
+            <div class="onboarding-welcome-heading">
+              <strong id="onboardingWelcomeTitle" data-i18n="tutorial.welcomeTitle">¿Primera vez en LOG Calendar?</strong>
+              <span class="onboarding-welcome-badge" data-i18n="tutorial.welcomeDuration">Guía rápida · 1 min</span>
+            </div>
+            <p id="onboardingWelcomeDesc" data-i18n="tutorial.welcomeDesc">Aprende a registrar tus horas, crear o renombrar asignaturas y proyectos, y proteger tus datos guardados en el navegador.</p>
+          </div>
+        </div>
+        <div class="onboarding-welcome-actions">
+          <button type="button" class="primary-button onboarding-start-btn" id="onboardingStartTourBtn" data-i18n="tutorial.welcomeStartBtn">Hacer tutorial</button>
+          <button type="button" class="ghost-button onboarding-never-btn" id="onboardingNeverShowBtn" data-i18n="tutorial.welcomeNeverBtn">No mostrar nunca más</button>
+          <button type="button" class="onboarding-close-btn" id="onboardingDismissNowBtn" aria-label="Cerrar por ahora" title="Cerrar por ahora" data-i18n-aria-label="tutorial.welcomeCloseNow" data-i18n-title="tutorial.welcomeCloseNow">✕</button>
+        </div>
+      </section>
 
       <main class="workspace">
         <div class="left-column">
@@ -457,6 +477,7 @@
                       <span class="profile-focus-text" id="profileHeroBio">Modo Enfoque Activo</span>
                     </div>
                     <p class="profile-hero-subtitle" id="profileHeroSubtitle" data-i18n="profile.heroSubtitle">Espacio privado de desarrollo continuo con persistencia física en disco</p>
+                    <div class="profile-hero-telemetry" id="profileHeroTelemetry"></div>
                   </div>
                 </div>
 
@@ -484,15 +505,15 @@
                   <!-- NIVEL 1: NAVEGACIÓN PRINCIPAL (AJUSTES VS INFORME VS WRAPPED) -->
                   <div class="profile-dock-level" id="profileDockLevel1">
                     <button type="button" class="profile-dock-tab active" id="profileDockBtnSettings" data-level1-tab="settings" title="Configuración & Ajustes">
-                      <span class="dock-tab-icon">⚙️</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.tabSettings">Ajustes</span>
                     </button>
                     <button type="button" class="profile-dock-tab" id="profileDockBtnStats" data-level1-tab="stats" title="Informe Avanzado">
-                      <span class="dock-tab-icon">📊</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.tabReport">Informe</span>
                     </button>
                     <button type="button" class="profile-dock-tab" id="profileDockBtnWrapped" data-level1-tab="wrapped" title="Historial Wrapped">
-                      <span class="dock-tab-icon">✨</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.tabWrapped">Wrapped</span>
                     </button>
                   </div>
@@ -500,36 +521,36 @@
                   <!-- NIVEL 2: SUB-BARRA DE AJUSTES (SUPERPUESTA / CONMUTADA) -->
                   <div class="profile-dock-level" id="profileDockLevelSettings" style="display: none;">
                     <button type="button" class="profile-dock-tab dock-tab-back" id="profileDockBackFromSettings" title="Volver al menú de perfil">
-                      <span class="dock-tab-icon">↩️</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navMenu">Menú</span>
                     </button>
                     <div class="dock-tab-divider"></div>
                     <button type="button" class="profile-dock-tab active" data-settings-nav="identity" title="Identidad & Personalización">
-                      <span class="dock-tab-icon">👤</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navIdentity">Identidad</span>
                     </button>
                     <button type="button" class="profile-dock-tab" data-settings-nav="appearance" title="Aspecto & Visualización">
-                      <span class="dock-tab-icon">🎨</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navAppearance">Aspecto</span>
                     </button>
                     <button type="button" class="profile-dock-tab" data-settings-nav="goals" title="Metas & Objetivos">
-                      <span class="dock-tab-icon">⏱️</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navGoals">Metas</span>
                     </button>
                     <button type="button" class="profile-dock-tab" data-settings-nav="subjects" title="Asignaturas & Hobbies">
-                      <span class="dock-tab-icon">📚</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navSubjects">Materias</span>
                     </button>
                     <button type="button" class="profile-dock-tab" data-settings-nav="periods" title="Cursos Académicos">
-                      <span class="dock-tab-icon">📅</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navPeriods">Cursos</span>
                     </button>
-                    <button type="button" class="profile-dock-tab" data-settings-nav="storage" title="Almacenamiento Local (Disco)">
-                      <span class="dock-tab-icon">💾</span>
-                      <span class="dock-tab-text" data-i18n="profile.navStorage">Disco</span>
+                    <button type="button" class="profile-dock-tab" data-settings-nav="storage" title="Almacenamiento y Copias de Seguridad">
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+                      <span class="dock-tab-text" data-i18n="profile.navStorage">Datos</span>
                     </button>
                     <button type="button" class="profile-dock-tab" data-settings-nav="about" title="Acerca de la Aplicación">
-                      <span class="dock-tab-icon">ℹ️</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navAbout">Acerca</span>
                     </button>
                   </div>
@@ -537,16 +558,20 @@
                   <!-- NIVEL 2: SUB-BARRA DE ESTADÍSTICAS (SUPERPUESTA / CONMUTADA) -->
                   <div class="profile-dock-level" id="profileDockLevelStats" style="display: none;">
                     <button type="button" class="profile-dock-tab dock-tab-back" id="profileDockBackFromStats" title="Volver al menú de perfil">
-                      <span class="dock-tab-icon">↩️</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navMenu">Menú</span>
                     </button>
                     <div class="dock-tab-divider"></div>
                     <button type="button" class="profile-dock-tab active" data-stats-nav="study" title="Estudio & Calendario">
-                      <span class="dock-tab-icon">📚</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navStudy">Estudio</span>
                     </button>
+                    <button type="button" class="profile-dock-tab" data-stats-nav="weekly" title="Informe Semanal">
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h8"/></svg></span>
+                      <span class="dock-tab-text" data-i18n="profile.navWeekly">Semanal</span>
+                    </button>
                     <button type="button" class="profile-dock-tab" data-stats-nav="tracker" title="Hábitos & Tracker">
-                      <span class="dock-tab-icon">📋</span>
+                      <span class="dock-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
                       <span class="dock-tab-text" data-i18n="profile.navHabits">Hábitos</span>
                     </button>
                   </div>
@@ -559,7 +584,7 @@
                     <!-- SECCIÓN: IDENTIDAD -->
                     <article class="settings-partition-card" id="settingsSecIdentity">
                       <div class="partition-header">
-                        <h3 data-i18n="settings.identityTitle">👤 Identidad del Perfil</h3>
+                        <h3 data-i18n="settings.identityTitle">Identidad del Perfil</h3>
                         <p class="settings-help" data-i18n="settings.identityHelp">Personaliza tu nombre, foto de perfil, rol y enfoque de productividad.</p>
                       </div>
                       <form class="settings-form" id="profileForm">
@@ -578,17 +603,17 @@
                       <div class="dock-tab-divider" style="margin: 20px 0 16px 0;"></div>
 
                       <!-- BANNER DEL TUTORIAL GUIADO -->
-                      <div class="tutorial-launcher-banner" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 12px; background: rgba(var(--accent-rgb), 0.08); border: 1px solid rgba(var(--accent-rgb), 0.24);">
+                      <div class="tutorial-launcher-banner">
                         <div>
-                          <strong style="display: flex; align-items: center; gap: 6px; font-size: 0.95rem; color: var(--ink);">
-                            <span>🎓</span> <span data-i18n="tutorial.bannerTitle">Tutorial Guiado de la Aplicación</span>
+                          <strong style="display: flex; align-items: center; gap: 6px; font-size: 0.94rem; color: var(--ink);">
+                            <span data-i18n="tutorial.bannerTitle">Tutorial Guiado de la Aplicación</span>
                           </strong>
                           <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4;" data-i18n="tutorial.bannerHelp">
                             Aprende en 2 minutos a utilizar el Perfil de Ejemplo, el registro de horas, el tracker de hábitos y tus métricas clave.
                           </p>
                         </div>
                         <button type="button" class="primary-button" id="startGuidedTourBtn" style="white-space: nowrap; padding: 0 16px; min-height: 38px; font-size: 0.84rem;" data-i18n="tutorial.startBtn">
-                          ▶ Iniciar Tutorial
+                          Iniciar Tutorial
                         </button>
                       </div>
                     </article>
@@ -596,40 +621,40 @@
                     <!-- SECCIÓN: ASPECTO -->
                     <article class="settings-partition-card" id="settingsSecAppearance">
                       <div class="partition-header">
-                        <h3 data-i18n="settings.appearanceTitle">🎨 Aspecto & Visualización</h3>
+                        <h3 data-i18n="settings.appearanceTitle">Aspecto y Visualización</h3>
                         <p class="settings-help" data-i18n="settings.appearanceHelp">Configura el tema visual, paleta de colores, densidad del calendario y preferencias de uso.</p>
                       </div>
                       <div class="settings-form">
                         <!-- SUBGRUPO 1: TEMA Y PALETA CROMÁTICA -->
                         <div class="settings-subgroup">
                           <div class="settings-subgroup-header">
-                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupVisual">🎨 Tema & Paleta Cromática</h4>
+                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupVisual">Tema y Paleta Cromática</h4>
                             <p class="settings-subgroup-help" data-i18n="settings.subgroupVisualHelp">Personaliza el estilo visual, contraste y colores del calendario.</p>
                           </div>
 
                           <!-- Selector de Tema (Sistema, Claro, Oscuro, OLED, Sepia) -->
                           <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.themeModeLabel">🎨 Tema visual de la interfaz</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.appearanceHelp">Elige entre modo sistema automático, claro, oscuro, OLED negro puro o sepia papel.</small>
+                              <span class="settings-row-title" data-i18n="settings.themeModeLabel">Tema visual de la interfaz</span>
+                              <small class="settings-row-help" data-i18n="settings.appearanceHelp">Elige entre modo sistema automático, claro, oscuro, OLED negro puro o sepia papel.</small>
                             </div>
-                            <select id="appThemeSelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
-                              <option value="system" data-i18n="settings.themeSystem">🖥️ Por defecto del sistema</option>
-                              <option value="light" data-i18n="settings.themeLight">☀️ Claro</option>
-                              <option value="dark" data-i18n="settings.themeDark">🌙 Oscuro</option>
-                              <option value="oled" data-i18n="settings.themeOled">🖤 OLED Negro Puro</option>
-                              <option value="sepia" data-i18n="settings.themeSepia">📜 Sepia Lectura</option>
+                            <select id="appThemeSelect">
+                              <option value="system" data-i18n="settings.themeSystem">Por defecto del sistema</option>
+                              <option value="light" data-i18n="settings.themeLight">Claro</option>
+                              <option value="dark" data-i18n="settings.themeDark">Oscuro</option>
+                              <option value="oled" data-i18n="settings.themeOled">OLED Negro Puro</option>
+                              <option value="sepia" data-i18n="settings.themeSepia">Sepia Lectura</option>
                             </select>
                           </div>
 
                           <!-- Paleta de Calor del Calendario -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.heatmapPaletteLabel">🟢 Paleta del mapa de calor de estudio</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.heatmapPaletteHelp">Define los tonos de color que representan la intensidad de estudio en el calendario.</small>
+                              <span class="settings-row-title" data-i18n="settings.heatmapPaletteLabel">Paleta del mapa de calor</span>
+                              <small class="settings-row-help" data-i18n="settings.heatmapPaletteHelp">Define los tonos de color que representan la intensidad de estudio en el calendario.</small>
                             </div>
-                            <select id="heatmapPaletteSelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
-                              <option value="sync" data-i18n="settings.paletteSync">🎯 Sincronizada con acento (Recomendado)</option>
+                            <select id="heatmapPaletteSelect">
+                              <option value="sync" data-i18n="settings.paletteSync">Sincronizada con acento (Recomendado)</option>
                               <option value="emerald" data-i18n="settings.paletteEmerald">Esmeralda Clásico (Verde-Teal)</option>
                               <option value="github" data-i18n="settings.paletteGithub">GitHub Green (Verde intenso)</option>
                               <option value="dracula" data-i18n="settings.palettePurple">Dracula Purple (Púrpura elegante)</option>
@@ -641,21 +666,21 @@
                           </div>
 
                           <!-- Color de acento y mapa personalizado (reubicado aquí desde Identidad) -->
-                          <div id="customAccentRow" class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div id="customAccentRow" class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.profileAccentLabel">🎨 Color de acento y mapa personalizado</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.customAccentHelp">Color distintivo para botones, resaltados y cálculo del mapa de calor si eliges personalizado.</small>
+                              <span class="settings-row-title" data-i18n="settings.profileAccentLabel">Color de acento personalizado</span>
+                              <small class="settings-row-help" data-i18n="settings.customAccentHelp">Color distintivo para botones, resaltados y cálculo del mapa de calor si eliges personalizado.</small>
                             </div>
-                            <input id="profileAccent" type="color" style="width: 44px; height: 36px; padding: 2px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; background: var(--surface);">
+                            <input id="profileAccent" type="color" class="settings-color-swatch">
                           </div>
 
                           <!-- Densidad Visual del Calendario -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.calendarDensityLabel">📐 Densidad visual del calendario</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.calendarDensityHelp">Ajusta el espaciado y tamaño de las celdas del calendario para adaptarlo a tu pantalla.</small>
+                              <span class="settings-row-title" data-i18n="settings.calendarDensityLabel">Densidad visual del calendario</span>
+                              <small class="settings-row-help" data-i18n="settings.calendarDensityHelp">Ajusta el espaciado y tamaño de las celdas del calendario para adaptarlo a tu pantalla.</small>
                             </div>
-                            <select id="calendarDensitySelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                            <select id="calendarDensitySelect">
                               <option value="compact" data-i18n="settings.densityCompact">Compacta (Celdas reducidas)</option>
                               <option value="standard" selected data-i18n="settings.densityStandard">Estándar (Equilibrada)</option>
                               <option value="spacious" data-i18n="settings.densitySpacious">Espaciosa (Celdas amplias)</option>
@@ -663,12 +688,12 @@
                           </div>
 
                           <!-- Visualización de Meses del Calendario -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.calendarMonthsViewLabel">🗓️ Visualización de meses</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.calendarMonthsViewHelp">Muestra dos meses (izq. y der.) o un solo mes.</small>
+                              <span class="settings-row-title" data-i18n="settings.calendarMonthsViewLabel">Visualización de meses</span>
+                              <small class="settings-row-help" data-i18n="settings.calendarMonthsViewHelp">Muestra dos meses (izq. y der.) o un solo mes.</small>
                             </div>
-                            <select id="calendarMonthsViewSelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                            <select id="calendarMonthsViewSelect">
                               <option value="2" selected data-i18n="settings.monthsViewDouble">2 meses (Izq. y Der.)</option>
                               <option value="1" data-i18n="settings.monthsViewSingle">1 mes (Un solo mes)</option>
                             </select>
@@ -678,27 +703,27 @@
                         <!-- SUBGRUPO 2: IDIOMA & EXPERIENCIA INTERACTIVA -->
                         <div class="settings-subgroup">
                           <div class="settings-subgroup-header">
-                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupInteractive">🌐 Idioma & Experiencia Interactiva</h4>
+                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupInteractive">Idioma y Experiencia Interactiva</h4>
                             <p class="settings-subgroup-help" data-i18n="settings.subgroupInteractiveHelp">Configura el idioma de la app y la respuesta háptica y motivacional.</p>
                           </div>
 
                           <!-- Idioma de la aplicación -->
                           <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.languageLabel">🌐 Idioma de la aplicación</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.languageHelp">Selecciona el idioma de la interfaz y las explicaciones estadísticas.</small>
+                              <span class="settings-row-title" data-i18n="settings.languageLabel">Idioma de la aplicación</span>
+                              <small class="settings-row-help" data-i18n="settings.languageHelp">Selecciona el idioma de la interfaz y las explicaciones estadísticas.</small>
                             </div>
-                            <select id="appLanguageSelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                            <select id="appLanguageSelect">
                               <option value="es" selected>Español (ES)</option>
                               <option value="en">English (EN)</option>
                             </select>
                           </div>
 
                           <!-- Efectos de Sonido Hápticos -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.soundFeedbackLabel">🔊 Efectos de sonido hápticos (Micro-clicks)</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.soundFeedbackHelp">Reproduce micro-sonidos mecánicos generados por síntesis web al marcar hábitos o tareas.</small>
+                              <span class="settings-row-title" data-i18n="settings.soundFeedbackLabel">Efectos de sonido hápticos (Micro-clicks)</span>
+                              <small class="settings-row-help" data-i18n="settings.soundFeedbackHelp">Reproduce micro-sonidos mecánicos generados por síntesis web al marcar hábitos o tareas.</small>
                             </div>
                             <label class="toggle-switch">
                               <input type="checkbox" id="soundFeedbackToggle">
@@ -707,10 +732,10 @@
                           </div>
 
                           <!-- Cita Motivacional Diaria -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.dailyQuoteLabel">💬 Cita motivacional diaria</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.dailyQuoteHelp">Muestra una frase inspiradora de productividad y constancia en el panel del día.</small>
+                              <span class="settings-row-title" data-i18n="settings.dailyQuoteLabel">Cita motivacional diaria</span>
+                              <small class="settings-row-help" data-i18n="settings.dailyQuoteHelp">Muestra una frase inspiradora de productividad y constancia en el panel del día.</small>
                             </div>
                             <label class="toggle-switch">
                               <input type="checkbox" id="dailyQuoteToggle" checked>
@@ -722,17 +747,17 @@
                         <!-- SUBGRUPO 3: ERGONOMÍA & NAVEGACIÓN TRACKPAD -->
                         <div class="settings-subgroup">
                           <div class="settings-subgroup-header">
-                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupTrackpad">🎛️ Ergonomía & Navegación Trackpad</h4>
+                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupTrackpad">Ergonomía y Navegación Trackpad</h4>
                             <p class="settings-subgroup-help" data-i18n="settings.subgroupTrackpadHelp">Ajusta la respuesta al deslizar con dos dedos entre vistas.</p>
                           </div>
 
                           <!-- Sensibilidad del trackpad -->
                           <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.trackpadSensitivityLabel">🎛️ Sensibilidad del trackpad</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.trackpadSensitivityHelp">Regula la fuerza del gesto para evitar cambios dobles accidentales.</small>
+                              <span class="settings-row-title" data-i18n="settings.trackpadSensitivityLabel">Sensibilidad del trackpad</span>
+                              <small class="settings-row-help" data-i18n="settings.trackpadSensitivityHelp">Regula la fuerza del gesto para evitar cambios dobles accidentales.</small>
                             </div>
-                            <select id="trackpadSensitivitySelect" style="min-width: 170px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                            <select id="trackpadSensitivitySelect">
                               <option value="low" data-i18n="settings.trackpadLow">Baja (Gesto amplio)</option>
                               <option value="medium" selected data-i18n="settings.trackpadMedium">Media (Recomendada)</option>
                               <option value="high" data-i18n="settings.trackpadHigh">Alta (Sensible)</option>
@@ -740,10 +765,10 @@
                           </div>
 
                           <!-- Invertir sentido del trackpad -->
-                          <div class="theme-toggle-row" style="border-top: 1px solid var(--line); margin-top: 4px; padding-top: 10px;">
+                          <div class="theme-toggle-row">
                             <div>
-                              <span style="display: block;" data-i18n="settings.invertTrackpadLabel">🔄 Invertir sentido del trackpad</span>
-                              <small style="display: block; color: var(--muted); font-size: 0.76rem; font-weight: normal; margin-top: 2px;" data-i18n="settings.invertTrackpadHelp">Invierte la dirección lógica al deslizar con dos dedos entre Calendario, Tracker y Perfil.</small>
+                              <span class="settings-row-title" data-i18n="settings.invertTrackpadLabel">Invertir sentido del trackpad</span>
+                              <small class="settings-row-help" data-i18n="settings.invertTrackpadHelp">Invierte la dirección lógica al deslizar con dos dedos entre Calendario, Tracker y Perfil.</small>
                             </div>
                             <label class="toggle-switch">
                               <input type="checkbox" id="invertTrackpadSwipeToggle">
@@ -755,7 +780,7 @@
                         <!-- SUBGRUPO 4: REGISTRO DE TIEMPO & NOMBRES PERSONALIZADOS -->
                         <div class="settings-subgroup">
                           <div class="settings-subgroup-header">
-                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupTimeAndNaming">⏱️ Registro de Tiempo & Nombres Personalizados</h4>
+                            <h4 class="settings-subgroup-title" data-i18n="settings.subgroupTimeAndNaming">Registro de Tiempo y Nombres Personalizados</h4>
                             <p class="settings-subgroup-help" data-i18n="settings.subgroupTimeAndNamingHelp">Define el formato de entrada de tiempo, terminología y umbrales de intensidad.</p>
                           </div>
 
@@ -816,7 +841,7 @@
                     <!-- SECCIÓN: METAS -->
                     <article class="settings-partition-card" id="settingsSecGoals">
                       <div class="partition-header">
-                        <h3 id="settingsGoalsTitle" data-i18n="settings.goalsTitle">⏱️ Objetivos de Tiempo (Metas)</h3>
+                        <h3 id="settingsGoalsTitle" data-i18n="settings.goalsTitle">Objetivos de Tiempo</h3>
                         <p class="settings-help" data-i18n="settings.goalsHelp">Define las horas de dedicación diaria general y objetivos por cada asignatura y hobby.</p>
                       </div>
                       <form class="settings-form" id="goalsForm">
@@ -841,7 +866,7 @@
                     <!-- SECCIÓN: ASIGNATURAS & HOBBIES -->
                     <article class="settings-partition-card" id="settingsSecSubjects">
                       <div class="partition-header">
-                        <h3 data-i18n="settings.subjectsTitle">📚 Asignaturas & Hobbies</h3>
+                        <h3 data-i18n="settings.subjectsTitle">Asignaturas y Hobbies</h3>
                         <p class="settings-help" data-i18n="settings.subjectsHelp">Administra tus materias académicas y proyectos personales.</p>
                       </div>
                       <div style="margin-bottom: 20px;">
@@ -866,20 +891,43 @@
                     <!-- SECCIÓN: CURSOS ACADÉMICOS -->
                     <article class="settings-partition-card" id="settingsSecPeriods">
                       <div class="partition-header">
-                        <h3 id="settingsPeriodsTitle" data-i18n="settings.periodsTitle">📅 Cursos Académicos & Evaluaciones</h3>
+                        <h3 id="settingsPeriodsTitle" data-i18n="settings.periodsTitle">Cursos Académicos y Evaluaciones</h3>
                         <p class="settings-help" data-i18n="settings.periodsHelp">Periodos temporales con asignaturas y objetivos acotados.</p>
                       </div>
                       <div class="settings-list" id="periodsSettingsList"></div>
                       <button class="ghost-button add-config-button" id="openPeriodModalBtn" type="button" style="margin-top: 10px;" data-i18n="settings.addPeriodBtn">Añadir curso académico</button>
                     </article>
 
-                    <!-- SECCIÓN: ALMACENAMIENTO LOCAL EN DISCO (LOCAL-FIRST) -->
+                    <!-- SECCIÓN: ALMACENAMIENTO Y COPIAS DE SEGURIDAD (LOCAL-FIRST) -->
                     <article class="settings-partition-card" id="settingsSecStorage">
                       <div class="partition-header">
-                        <h3 data-i18n="settings.storageTitle">💾 Almacenamiento Local en Disco (Local-First)</h3>
-                        <p class="settings-help" data-i18n="settings.storageHelp">Conecta una carpeta física de tu disco duro para persistir tus datos sin límite de 5 MB.</p>
+                        <h3 data-i18n="settings.storageTitle">Almacenamiento y Copias de Seguridad</h3>
+                        <p class="settings-help" data-i18n="settings.storageHelp">Tus datos son 100% privados y locales. Revisa dónde se guardan y haz copias de seguridad periódicas.</p>
                       </div>
 
+                      <div class="storage-browser-notice" id="storageBrowserNotice" role="note" aria-labelledby="storageBrowserNoticeTitle">
+                        <div class="storage-browser-notice-head">
+                          <span class="storage-browser-notice-icon" aria-hidden="true">⚠️</span>
+                          <strong id="storageBrowserNoticeTitle" data-i18n="settings.browserStorageTitle">Importante: tus datos y progreso se guardan en este navegador</strong>
+                        </div>
+                        <p class="storage-browser-notice-lead" data-i18n="settings.browserStorageLead">LOG Calendar guarda tus horas, asignaturas, hábitos, notas y ajustes localmente en el almacenamiento del navegador (localStorage), sin nube ni cuentas externas.</p>
+                        <ul class="storage-browser-notice-list">
+                          <li data-i18n="settings.browserStorageRiskBrowser">Cambiar de navegador predeterminado: si abres el archivo de LOG Calendar en otro navegador distinto (por ejemplo, pasar de Chrome a Edge, Safari o Firefox), tus datos no aparecerán porque cada navegador aísla su propio almacenamiento.</li>
+                          <li data-i18n="settings.browserStorageRiskClear">Borrar datos del navegador: limpiar cookies, caché o datos de sitios del navegador puede eliminar permanentemente todo tu progreso guardado.</li>
+                          <li data-i18n="settings.browserStorageAdvice">Recomendación: exporta una copia de seguridad en JSON de vez en cuando con el botón inferior. Así podrás restaurar tu progreso o llevarlo a otro navegador o equipo en segundos.</li>
+                        </ul>
+                      </div>
+
+                      <h4 data-i18n="settings.manualBackupsTitle">Copias de Seguridad Manuales (JSON)</h4>
+                      <p class="settings-help" data-i18n="settings.manualBackupsHelp">Exporta o importa una copia completa de tu perfil actual en un archivo .json para mantener tu progreso siempre a salvo.</p>
+                      <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+                        <button class="primary-button" id="dockExportBtn" type="button" data-i18n="settings.exportJsonBtn">Exportar Datos (JSON)</button>
+                        <button class="ghost-button" id="dockImportTriggerBtn" type="button" data-i18n="settings.importJsonBtn">Importar Datos (JSON)</button>
+                      </div>
+
+                      <div class="dock-tab-divider" style="margin: 20px 0;"></div>
+
+                      <h4 style="margin-bottom: 8px;" data-i18n="settings.diskSyncTitle">Sincronización con Carpeta Local en Disco (Opcional)</h4>
                       <div class="storage-connection-box">
                         <div class="storage-status-row">
                           <span class="storage-status-icon" id="fsStatusIcon">📁</span>
@@ -898,15 +946,6 @@
 
                       <div class="dock-tab-divider" style="margin: 20px 0;"></div>
 
-                      <h4>Copias de Seguridad Manuales (JSON)</h4>
-                      <p class="settings-help">Exporta o importa una copia de seguridad completa del perfil en un archivo JSON.</p>
-                      <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        <button class="ghost-button" id="dockExportBtn" type="button" data-i18n="settings.exportJsonBtn">Exportar Datos (JSON)</button>
-                        <button class="ghost-button" id="dockImportTriggerBtn" type="button" data-i18n="settings.importJsonBtn">Importar Datos (JSON)</button>
-                      </div>
-
-                      <div class="dock-tab-divider" style="margin: 20px 0;"></div>
-
                       <div class="danger-zone-box">
                         <h4 style="color: #b91c1c; margin: 0 0 6px 0;" data-i18n="settings.dangerZone">Zona de Peligro</h4>
                         <p class="settings-help" style="color: #7f1d1d; margin: 0 0 10px 0;" data-i18n="settings.dangerZoneHelp">Al restablecer se borrarán todas las asignaturas, notas y eventos del perfil actual.</p>
@@ -917,7 +956,7 @@
                     <!-- SECCIÓN: ACERCA DE LA APP -->
                     <article class="settings-partition-card" id="settingsSecAbout">
                       <div class="partition-header">
-                        <h3 data-i18n="settings.aboutTitle">ℹ️ Acerca de LOG Calendar</h3>
+                        <h3 data-i18n="settings.aboutTitle">Acerca de LOG Calendar</h3>
                         <p class="settings-help" data-i18n="settings.aboutHelp">Información técnica, privacidad y arquitectura de la aplicación.</p>
                       </div>
                       <div class="about-card-body">

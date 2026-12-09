@@ -218,7 +218,12 @@ describe('Tier 1: Syntax & Static Integrity', () => {
 
     const requiredTutorialLauncherIds = [
       'startGuidedTourBtn',
-      'startGuidedTourAboutBtn'
+      'startGuidedTourAboutBtn',
+      'onboardingTutorialBanner',
+      'onboardingStartTourBtn',
+      'onboardingNeverShowBtn',
+      'onboardingDismissNowBtn',
+      'storageBrowserNotice'
     ];
 
     const missing = [];
@@ -264,6 +269,9 @@ describe('Tier 1: Syntax & Static Integrity', () => {
       'guidedTourNextBtn',
       'guidedTourCloseBtn',
       'guidedTourSpotlight',
+      'guidedTourProgressFill',
+      'guidedTourCallout',
+      'guidedTourTips',
       'tourBackdropTop',
       'tourBackdropBottom',
       'tourBackdropLeft',

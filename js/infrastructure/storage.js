@@ -751,6 +751,8 @@
         calendarMonthsView: 2,
         soundFeedbackEnabled: false,
         showDailyQuote: true,
+        tutorialCompleted: false,
+        tutorialPromptDismissed: false,
         subjectDifficulty: App.Tasks && typeof App.Tasks.getDefaultDifficultyMap === "function"
           ? App.Tasks.getDefaultDifficultyMap()
           : Object.fromEntries(App.Constants.DEFAULT_SUBJECTS.map((s) => [s.name, s.defaultDifficulty])),

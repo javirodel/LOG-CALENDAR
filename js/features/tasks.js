@@ -97,6 +97,8 @@ function normalizeState(candidate) {
       timeAdditionsEnabled: candidate.settings.timeAdditionsEnabled !== false,
       calendarMonthsView: candidate.settings.calendarMonthsView === 1 ? 1 : 2,
       invertTrackpadSwipe: Boolean(candidate.settings.invertTrackpadSwipe),
+      tutorialCompleted: Boolean(candidate.settings.tutorialCompleted),
+      tutorialPromptDismissed: Boolean(candidate.settings.tutorialPromptDismissed),
       subjectDifficulty: {
         ...normalized.settings.subjectDifficulty,
         ...(candidate.settings.subjectDifficulty || {})
@@ -381,7 +383,7 @@ function renderSubjectInputs() {
         <button type="button" id="emptyStateAddSubjectBtn" class="ghost-button" style="min-height: 28px; padding: 2px 12px; font-size: 0.78rem; border-radius: 6px;">+ Añadir ${subSingular.toLowerCase()}</button>
       </div>
     `;
-    const emptyBtn = null;
+    const emptyBtn = document.getElementById("emptyStateAddSubjectBtn");
     if (emptyBtn) emptyBtn.addEventListener("click", openSubjectEntry);
     return;
   }
@@ -409,7 +411,7 @@ function renderSubjectInputs() {
         <button type="button" id="showAllSubjectsBtn" class="ghost-button" style="min-height: 28px; padding: 2px 10px; font-size: 0.76rem; width: 100%; border-radius: 6px;">Mostrar asignaturas</button>
       </div>
     `;
-    const showAllBtn = null;
+    const showAllBtn = document.getElementById("showAllSubjectsBtn");
     if (showAllBtn) {
       showAllBtn.addEventListener("click", () => {
         renderSubjectInputsWithList(App.State.subjects);
@@ -738,7 +740,7 @@ function eventMatchesSubject(text, subjectName) {
 
 function openSubjectEntry() {
   App.State.editingSubjectTarget = null;
-  if (App.Constants.subjectSettingsFormEl) App.Constants.subjectSettingsFormEl.reset();
+  if (App.Constants.subjectSettingsFormEl && typeof App.Constants.subjectSettingsFormEl.reset === "function") App.Constants.subjectSettingsFormEl.reset();
   if (App.Constants.newSubjectColorEl) App.Constants.newSubjectColorEl.value = "#0f766e";
   
   const subSingular = App.State.state.settings.subjectsLabelSingular || "Asignatura";

@@ -250,6 +250,8 @@ describe('Tier 3: State & Persistence Regression Guard', () => {
 
       assert.ok(fallback.settings, 'Fallback state must have settings');
       assert.strictEqual(fallback.settings.showDailyQuote, true, 'showDailyQuote should default to true');
+      assert.strictEqual(fallback.settings.tutorialCompleted, false, 'tutorialCompleted should default to false');
+      assert.strictEqual(fallback.settings.tutorialPromptDismissed, false, 'tutorialPromptDismissed should default to false');
       assert.strictEqual(fallback.settings.language, 'es', 'language should default to es');
       assert.ok(typeof fallback.days === 'object', 'days should be an object');
       assert.ok(Array.isArray(fallback.checklistTasks), 'checklistTasks should be an array');
@@ -308,6 +310,14 @@ describe('Tier 3: State & Persistence Regression Guard', () => {
       // Verify safe default injection
       assert.ok(normalized.settings.calendarRange, 'Inject calendarRange default');
       assert.ok(Array.isArray(normalized.settings.tracks), 'Inject tracks default');
+      assert.strictEqual(normalized.settings.tutorialCompleted, false, 'Default tutorialCompleted to false');
+      assert.strictEqual(normalized.settings.tutorialPromptDismissed, false, 'Default tutorialPromptDismissed to false');
+
+      const withTutorialFlags = App.Tasks.normalizeState({
+        settings: { tutorialCompleted: true, tutorialPromptDismissed: true }
+      });
+      assert.strictEqual(withTutorialFlags.settings.tutorialCompleted, true, 'Preserve tutorialCompleted=true');
+      assert.strictEqual(withTutorialFlags.settings.tutorialPromptDismissed, true, 'Preserve tutorialPromptDismissed=true');
 
       teardown();
     });

@@ -180,11 +180,14 @@ describe('Tier 4: Real-World E2E Simulation Scenarios', () => {
   });
 
   // =========================================================================
-  // SCENARIO 4: COMPLETE 5-STEP TUTORIAL ONBOARDING LIFECYCLE
+  // SCENARIO 4: COMPLETE 6-STEP TUTORIAL ONBOARDING LIFECYCLE
   // =========================================================================
 
-  test('Scenario 4: Complete 5-Step Tutorial Onboarding Lifecycle navigates views and persists completion', () => {
+  test('Scenario 4: Complete 6-Step Tutorial Onboarding Lifecycle navigates views, supports demo switch, and hides banner', () => {
     const { App, document, localStorage, teardown } = setupFullApp();
+
+    const banner = document.getElementById('onboardingTutorialBanner');
+    assert.ok(banner, '#onboardingTutorialBanner should exist');
 
     const startFn = typeof App.Tutorial?.start === 'function'
       ? () => App.Tutorial.start()
@@ -193,46 +196,78 @@ describe('Tier 4: Real-World E2E Simulation Scenarios', () => {
     // 1. Launch tutorial
     startFn();
 
-    // 2. Assert tour active classes and dock hiding
+    // 2. Assert tour active classes and banner hiding
     assert.ok(
       document.body.classList.contains('tour-active'),
       'body should have tour-active class'
     );
+    assert.strictEqual(banner.hidden, true, 'Welcome banner should hide while tour is active');
 
     const overlay = document.getElementById('guidedTourOverlay');
     assert.ok(overlay, '#guidedTourOverlay should be present in DOM');
+    const callout = document.getElementById('guidedTourCallout');
+    const tipsList = document.getElementById('guidedTourTips');
+    const actionBox = document.getElementById('guidedTourActionBox');
+    const demoBtn = document.getElementById('guidedTourSwitchDemoBtn');
 
-    // 3. Step forward through the tour
+    // Step 1 -> Step 2 (Day Panel) -> Step 3 (Subjects) -> Step 4 (Tracker)
     App.Tutorial.nextStep();
-    App.Tutorial.nextStep();
+    assert.ok(tipsList && tipsList.children.length >= 2, 'Step 2 should render practical tips');
     App.Tutorial.nextStep();
     App.Tutorial.nextStep();
 
-    // 4. Step backward
+    // Step 5 (Profile Analytics + Demo button)
+    App.Tutorial.nextStep();
+    assert.strictEqual(actionBox.style.display, 'flex', 'Step 5 should expose Demo Profile switch button');
+    if (demoBtn) {
+      demoBtn.click();
+      assert.strictEqual(App.Storage.getActiveProfileId(), 'demo', 'Clicking demo button should switch to demo profile');
+      demoBtn.click();
+      assert.notStrictEqual(App.Storage.getActiveProfileId(), 'demo', 'Clicking button again should return to user profile');
+    }
+
+    // Step 6 (Settings Storage + browser storage warning callout)
+    App.Tutorial.nextStep();
+    assert.strictEqual(callout.hidden, false, 'Step 6 must display browser storage warning callout');
+
+    // Step backward to Step 5
     App.Tutorial.prevStep();
+    assert.strictEqual(callout.hidden, true, 'Callout should hide when stepping back to Step 5');
 
-    // 5. Finish / End tour
+    // Finish / End tour
     App.Tutorial.endTour();
 
-    // 6. Assert clean teardown
+    // Assert clean teardown
     assert.strictEqual(
       document.body.classList.contains('tour-active'),
       false,
       'tour-active class should be removed on tour end'
     );
+    assert.strictEqual(App.Tutorial.isCompleted(), true, 'isCompleted() should return true after tour completion');
+    assert.strictEqual(localStorage.getItem('log_calendar_tour_completed'), 'true');
+    assert.strictEqual(banner.hidden, true, 'Welcome banner must remain hidden after completing tour');
 
-    // 7. Verify tour completion flag if supported
-    const isCompleted = typeof App.Tutorial.isCompleted === 'function'
-      ? App.Tutorial.isCompleted()
-      : (localStorage.getItem('log_calendar_tour_completed') === 'true'
-         || App.State.state.settings.tutorialCompleted === true);
+    teardown();
+  });
 
-    // Log status for M2 verification
-    if (typeof App.Tutorial.isCompleted === 'function') {
-      assert.strictEqual(isCompleted, true, 'isCompleted() should return true after tour completion');
-    } else {
-      console.log('[Tier 4 Notice]: Tutorial persistence (App.Tutorial.isCompleted) pending M2 implementation');
-    }
+  test('Scenario 4b: Welcome banner "No mostrar nunca más" persists opt-out across reloads', () => {
+    const { App, document, localStorage, teardown } = setupFullApp();
+
+    const banner = document.getElementById('onboardingTutorialBanner');
+    const neverBtn = document.getElementById('onboardingNeverShowBtn');
+    assert.ok(banner && neverBtn, 'Welcome banner and opt-out button must exist');
+
+    App.Tutorial.initWelcomePrompt();
+    App.Tutorial.resetWelcomePrompt();
+    assert.strictEqual(banner.hidden, false, 'Welcome banner should appear on first visit');
+
+    neverBtn.click();
+    assert.strictEqual(banner.hidden, true, 'Welcome banner should hide immediately when opt-out is clicked');
+    assert.strictEqual(localStorage.getItem('log_calendar_tour_prompt_dismissed'), 'true');
+
+    // Simulate reload check
+    App.Tutorial.renderWelcomePrompt();
+    assert.strictEqual(banner.hidden, true, 'Welcome banner must stay hidden after reload');
 
     teardown();
   });

@@ -83,6 +83,10 @@
         App.Tracker.switchView(savedView);
       }
     } catch (e) {}
+
+    if (App.Tutorial && typeof App.Tutorial.initWelcomePrompt === "function") {
+      App.Tutorial.initWelcomePrompt();
+    }
   }
 
   // Version indicator

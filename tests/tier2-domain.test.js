@@ -275,21 +275,19 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
   });
 
   // =========================================================================
-  // SECTION 4: 5-STEP TUTORIAL FLOW & SELECTORS (F7, F8)
+  // SECTION 4: 6-STEP TUTORIAL FLOW & SELECTORS (F7, F8)
   // =========================================================================
 
-  describe('Feature 7 (F7) & Feature 8 (F8): Tutorial 5-Step Flow & Selectors', () => {
+  describe('Feature 7 (F7) & Feature 8 (F8): Tutorial 6-Step Flow & Selectors', () => {
 
-    test('Tutorial STEPS array contract must follow the mandated 5-step pedagogical flow', () => {
+    test('Tutorial STEPS array contract must follow the practical 6-step pedagogical flow', () => {
       const { App, teardown } = setupFullApp();
 
-      // Read internal STEPS via App.Tutorial if exposed, or verify via step traversal
       const tutorial = App.Tutorial;
       assert.ok(tutorial, 'App.Tutorial must exist');
 
-      // Check step definitions
       if (tutorial.STEPS) {
-        assert.strictEqual(tutorial.STEPS.length, 5, 'STEPS should contain exactly 5 steps');
+        assert.strictEqual(tutorial.STEPS.length, 6, 'STEPS should contain exactly 6 steps');
 
         // Step 1: Calendar
         assert.strictEqual(tutorial.STEPS[0].view, 'calendar', 'Step 1 view should be calendar');
@@ -299,25 +297,27 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
         assert.strictEqual(tutorial.STEPS[1].view, 'calendar', 'Step 2 view should be calendar');
         assert.strictEqual(tutorial.STEPS[1].targetSelector, '#dayPanel', 'Step 2 should target #dayPanel');
 
-        // Step 3: Habits matrix
-        assert.strictEqual(tutorial.STEPS[2].view, 'checklist', 'Step 3 view should be checklist');
+        // Step 3: Subjects & Customization
+        assert.strictEqual(tutorial.STEPS[2].view, 'profile', 'Step 3 view should be profile');
+        assert.strictEqual(tutorial.STEPS[2].subTab, 'subjects', 'Step 3 subTab should be subjects');
+        assert.strictEqual(tutorial.STEPS[2].targetSelector, '#settingsSecSubjects', 'Step 3 should target #settingsSecSubjects');
+
+        // Step 4: Habits matrix
+        assert.strictEqual(tutorial.STEPS[3].view, 'checklist', 'Step 4 view should be checklist');
         assert.ok(
-          tutorial.STEPS[2].targetSelector === '.matrix-card' || tutorial.STEPS[2].targetSelector === '#routineMatrixTable',
-          'Step 3 must target .matrix-card or #routineMatrixTable (not invalid #routineMatrixCard)'
+          tutorial.STEPS[3].targetSelector === '.matrix-card' || tutorial.STEPS[3].targetSelector === '#routineMatrixTable',
+          'Step 4 must target .matrix-card or #routineMatrixTable'
         );
 
-        // Step 4: Profile analytics
-        assert.strictEqual(tutorial.STEPS[3].view, 'profile', 'Step 4 view should be profile');
-        assert.strictEqual(tutorial.STEPS[3].subTab, 'stats', 'Step 4 subTab should be stats');
-        assert.strictEqual(tutorial.STEPS[3].targetSelector, '#profileStatsSection');
-
-        // Step 5: Settings / Storage
+        // Step 5: Profile analytics
         assert.strictEqual(tutorial.STEPS[4].view, 'profile', 'Step 5 view should be profile');
-        assert.ok(
-          tutorial.STEPS[4].subTab === 'storage' || tutorial.STEPS[4].subTab === 'settings',
-          'Step 5 subTab should be storage or settings'
-        );
-        assert.strictEqual(tutorial.STEPS[4].targetSelector, '#settingsSecStorage');
+        assert.strictEqual(tutorial.STEPS[4].subTab, 'stats', 'Step 5 subTab should be stats');
+        assert.strictEqual(tutorial.STEPS[4].targetSelector, '#profileStatsSection');
+
+        // Step 6: Settings / Storage
+        assert.strictEqual(tutorial.STEPS[5].view, 'profile', 'Step 6 view should be profile');
+        assert.strictEqual(tutorial.STEPS[5].subTab, 'storage', 'Step 6 subTab should be storage');
+        assert.strictEqual(tutorial.STEPS[5].targetSelector, '#settingsSecStorage');
       } else {
         console.log('[Tier 2 Notice]: App.Tutorial.STEPS not directly exposed, verified via navigation in Tier 4');
       }
@@ -328,20 +328,12 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
     test('DOM target selector elements exist in mock DOM and are accessible by querySelector', () => {
       const { document, teardown } = setupFullApp();
 
-      const step1El = document.querySelector('#months');
-      assert.ok(step1El, '#months must exist in DOM');
-
-      const step2El = document.querySelector('#dayPanel');
-      assert.ok(step2El, '#dayPanel must exist in DOM');
-
-      const step3El = document.querySelector('#routineMatrixTable') || document.querySelector('.matrix-card');
-      assert.ok(step3El, '#routineMatrixTable or .matrix-card must exist in DOM');
-
-      const step4El = document.querySelector('#profileStatsSection');
-      assert.ok(step4El, '#profileStatsSection must exist in DOM');
-
-      const step5El = document.querySelector('#settingsSecStorage');
-      assert.ok(step5El, '#settingsSecStorage must exist in DOM');
+      assert.ok(document.querySelector('#months'), '#months must exist in DOM');
+      assert.ok(document.querySelector('#dayPanel'), '#dayPanel must exist in DOM');
+      assert.ok(document.querySelector('#settingsSecSubjects'), '#settingsSecSubjects must exist in DOM');
+      assert.ok(document.querySelector('#routineMatrixTable') || document.querySelector('.matrix-card'), '.matrix-card must exist in DOM');
+      assert.ok(document.querySelector('#profileStatsSection'), '#profileStatsSection must exist in DOM');
+      assert.ok(document.querySelector('#settingsSecStorage'), '#settingsSecStorage must exist in DOM');
 
       teardown();
     });
@@ -349,19 +341,88 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
   });
 
   // =========================================================================
-  // SECTION 5: BILINGUAL TUTORIAL DICTIONARY & PUBLIC API (F6, F11)
+  // SECTION 5: BILINGUAL TUTORIAL DICTIONARY, WELCOME PROMPT & STORAGE NOTICE
   // =========================================================================
 
-  describe('Feature 6 (F6) & Feature 11 (F11): Tutorial Translations & Public API', () => {
+  describe('Feature 6 (F6) & Feature 11 (F11): Tutorial Translations, Welcome Prompt & Public API', () => {
 
-    test('Bilingual tutorial dictionary keys exist in both Spanish and English', () => {
+    test('Bilingual tutorial dictionary keys exist in ES and EN with accurate tips and browser storage warnings', () => {
       const { App, teardown } = setupFullApp();
 
-      // Check tutorial dictionary in App.I18n
-      const titleEs = App.I18n.text('tutorial.step1Title', 'default') !== 'default'
-        || App.I18n.text('tutorial.bannerTitle', 'default') !== 'default';
-      assert.ok(titleEs, 'Tutorial translation keys should exist in i18n system');
+      for (const lang of ['es', 'en']) {
+        App.I18n.setLanguage(lang);
 
+        assert.ok(App.I18n.t('tutorial.welcomeTitle') !== 'tutorial.welcomeTitle', `${lang}: welcomeTitle missing`);
+        assert.ok(App.I18n.t('tutorial.welcomeNeverBtn') !== 'tutorial.welcomeNeverBtn', `${lang}: welcomeNeverBtn missing`);
+
+        for (let i = 1; i <= 6; i++) {
+          assert.ok(App.I18n.t(`tutorial.step${i}Title`) !== `tutorial.step${i}Title`, `${lang}: step${i}Title missing`);
+          assert.ok(App.I18n.t(`tutorial.step${i}Desc`) !== `tutorial.step${i}Desc`, `${lang}: step${i}Desc missing`);
+          const tips = App.I18n.t(`tutorial.step${i}Tips`);
+          assert.ok(Array.isArray(tips) && tips.length >= 2, `${lang}: step${i}Tips must be a non-empty array`);
+        }
+
+        // Verify Step 2 does not mention non-existent +1h / +30m buttons
+        const step2All = App.I18n.t('tutorial.step2Desc') + ' ' + App.I18n.t('tutorial.step2Tips').join(' ');
+        assert.strictEqual(step2All.includes('+1h / +30m'), false, `${lang}: step 2 must not reference obsolete +1h / +30m buttons`);
+
+        // Verify Step 6 and Settings storage warnings mention browser storage & backups
+        const step6Warn = App.I18n.t('tutorial.step6Warning');
+        assert.ok(step6Warn.toLowerCase().includes('localstorage'), `${lang}: step 6 warning must mention localStorage`);
+        assert.ok(App.I18n.t('settings.browserStorageTitle') !== 'settings.browserStorageTitle', `${lang}: browserStorageTitle missing`);
+        assert.ok(App.I18n.t('settings.browserStorageRiskBrowser') !== 'settings.browserStorageRiskBrowser', `${lang}: browserStorageRiskBrowser missing`);
+        assert.ok(App.I18n.t('settings.browserStorageRiskClear') !== 'settings.browserStorageRiskClear', `${lang}: browserStorageRiskClear missing`);
+        assert.ok(App.I18n.t('settings.browserStorageAdvice') !== 'settings.browserStorageAdvice', `${lang}: browserStorageAdvice missing`);
+      }
+
+      App.I18n.setLanguage('es');
+      teardown();
+    });
+
+    test('First-time welcome prompt lifecycle supports session snooze and permanent opt-out', () => {
+      const { App, window, document, localStorage, teardown } = setupFullApp();
+      const banner = document.getElementById('onboardingTutorialBanner');
+      assert.ok(banner, '#onboardingTutorialBanner must exist');
+
+      // Initially shown for first-time user
+      App.Tutorial.initWelcomePrompt();
+      App.Tutorial.resetWelcomePrompt();
+      assert.strictEqual(App.Tutorial.shouldShowWelcomePrompt(), true, 'First-time user should see welcome prompt');
+      assert.strictEqual(banner.hidden, false, 'Welcome banner should be visible initially');
+
+      // Session snooze hides for current session only
+      App.Tutorial.dismissWelcomePrompt(false);
+      assert.strictEqual(App.Tutorial.shouldShowWelcomePrompt(), false, 'Snoozed prompt should hide in current session');
+      assert.strictEqual(App.Tutorial.isPromptDismissed(), false, 'Snooze must not set permanent dismissal');
+      assert.strictEqual(banner.hidden, true, 'Welcome banner should be hidden after snooze');
+
+      // Permanent opt-out persists in localStorage and settings
+      window.sessionStorage.clear();
+      App.Tutorial.dismissWelcomePrompt(true);
+      assert.strictEqual(App.Tutorial.isPromptDismissed(), true, 'Permanent opt-out must set isPromptDismissed()');
+      assert.strictEqual(localStorage.getItem('log_calendar_tour_prompt_dismissed'), 'true');
+      assert.strictEqual(App.State.state.settings.tutorialPromptDismissed, true);
+      assert.strictEqual(App.Tutorial.shouldShowWelcomePrompt(), false);
+
+      teardown();
+    });
+
+    test('Empty-state Add Subject button in Day Panel opens #subjectEntryModal', () => {
+      const { App, document, teardown } = setupFullApp();
+      App.State.subjects = [];
+      App.State.state.settings.subjects = [];
+      App.Tasks.renderSubjectInputs();
+
+      const emptyBtn = document.getElementById('emptyStateAddSubjectBtn');
+      const modal = document.getElementById('subjectEntryModal');
+      assert.ok(emptyBtn, '#emptyStateAddSubjectBtn should be rendered when no subjects exist');
+      assert.ok(modal, '#subjectEntryModal must exist');
+      assert.strictEqual(modal.hidden, true);
+
+      emptyBtn.click();
+      assert.strictEqual(modal.hidden, false, 'Clicking #emptyStateAddSubjectBtn must open #subjectEntryModal');
+
+      App.Tasks.closeSubjectEntry();
       teardown();
     });
 
@@ -374,23 +435,18 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
         'function',
         'App.Tutorial.startTour must be a function (backwards-compatible alias)'
       );
-
-      // Verify start() method contract from Acceptance Criteria (ORIGINAL_REQUEST.md:43)
-      if (typeof App.Tutorial.start === 'function') {
-        assert.strictEqual(typeof App.Tutorial.start, 'function', 'App.Tutorial.start must be a function');
-      } else {
-        console.log('[Tier 2 Notice]: App.Tutorial.start() pending M2 implementation (currently startTour)');
-      }
+      assert.strictEqual(typeof App.Tutorial.start, 'function', 'App.Tutorial.start must be a function');
 
       teardown();
     });
 
-    test('App.Tutorial exports navigation methods: endTour, nextStep, prevStep', () => {
+    test('App.Tutorial exports navigation methods: endTour, nextStep, prevStep, initWelcomePrompt', () => {
       const { App, teardown } = setupFullApp();
 
       assert.strictEqual(typeof App.Tutorial.endTour, 'function', 'endTour should be a function');
       assert.strictEqual(typeof App.Tutorial.nextStep, 'function', 'nextStep should be a function');
       assert.strictEqual(typeof App.Tutorial.prevStep, 'function', 'prevStep should be a function');
+      assert.strictEqual(typeof App.Tutorial.initWelcomePrompt, 'function', 'initWelcomePrompt should be a function');
 
       teardown();
     });
@@ -1135,6 +1191,103 @@ describe('Tier 2: Domain Logic & Focus Dynamics', () => {
         Date.now = originalNow;
         teardown();
       }
+    });
+
+  });
+
+  describe('Deep Analytics Engine & Interactive Weekly Report', () => {
+
+    test('calculateDashboardData computes distribution, time blocks, Pearson r, habit synergy, and subject matrix', () => {
+      const { App, teardown } = setupFullApp();
+      const state = App.State.state;
+
+      state.settings.subjects = [
+        { name: 'Matemáticas', color: '#0f766e', defaultDifficulty: 4 },
+        { name: 'Física', color: '#2563eb', defaultDifficulty: 3 }
+      ];
+      state.settings.dailyGoal = 3;
+      state.settings.subjectGoals = { 'Matemáticas': 10 };
+      App.State.syncConfigFromState();
+
+      state.days = {
+        '2026-11-16': { subjects: { 'Matemáticas': 4, 'Física': 1 }, extra: {}, rating: 5, notes: 'Buen bloque', subjectTimeEntries: { 'Matemáticas': [2, 2], 'Física': [1] } },
+        '2026-11-17': { subjects: { 'Matemáticas': 3, 'Física': 0 }, extra: {}, rating: 4, notes: '', subjectTimeEntries: { 'Matemáticas': [1.5, 1.5] } },
+        '2026-11-18': { subjects: { 'Matemáticas': 2, 'Física': 0 }, extra: {}, rating: 3, notes: '', subjectTimeEntries: { 'Matemáticas': [2] } },
+        '2026-11-19': { subjects: { 'Matemáticas': 1, 'Física': 0 }, extra: {}, rating: 2, notes: '', subjectTimeEntries: { 'Matemáticas': [1] } }
+      };
+
+      state.routineTracker = {
+        activeMonth: '2026-11',
+        habits: [{ id: 'h1', emoji: '💧', name: 'Agua', goal: 20 }],
+        monthlyChecks: {
+          '2026-11': { h1: [16, 17] }
+        }
+      };
+
+      const keys = ['2026-11-16', '2026-11-17', '2026-11-18', '2026-11-19'];
+      const data = App.Insights.calculateDashboardData(keys);
+
+      assert.strictEqual(data.totalHours, 11);
+      assert.strictEqual(data.totalBlocks, 7);
+      assert.ok(data.medianActiveDay >= 2 && data.medianActiveDay <= 3);
+      assert.ok(data.p90ActiveDay >= 4);
+      assert.ok(data.effectiveAreas > 1);
+      assert.strictEqual(data.moodCorrelationR, 0.98, 'Hours [5,3,2,1] vs rating [5,4,3,2] should produce r = 0.98');
+      assert.strictEqual(data.habitSynergy.hasHabits, true);
+      assert.strictEqual(data.habitSynergy.habitImpactList.length, 1);
+      assert.strictEqual(data.habitSynergy.habitImpactList[0].hoursDelta, 2.5, 'Checked days avg 4h vs unchecked avg 1.5h -> +2.5h lift');
+      assert.strictEqual(data.subjectAnalytics[0].name, 'Matemáticas');
+      assert.strictEqual(data.subjectAnalytics[0].goalPct, 100);
+      assert.strictEqual(data.dailySeries.length, 4);
+
+      teardown();
+    });
+
+    test('calculateWeeklyReportData returns 7 Mon-Sun days, WoW deltas, and renders Weekly Report view', () => {
+      const { App, document, teardown } = setupFullApp();
+      const state = App.State.state;
+
+      state.settings.subjects = [{ name: 'Historia', color: '#0f766e', defaultDifficulty: 3 }];
+      state.settings.dailyGoal = 2;
+      App.State.syncConfigFromState();
+
+      state.days = {
+        '2026-11-09': { subjects: { 'Historia': 2 }, extra: {}, rating: 4, notes: '' },
+        '2026-11-16': { subjects: { 'Historia': 3 }, extra: {}, rating: 5, notes: 'Sesión sólida' },
+        '2026-11-17': { subjects: { 'Historia': 2.5 }, extra: {}, rating: 4, notes: '' }
+      };
+
+      state.routineTracker = {
+        activeMonth: '2026-11',
+        habits: [{ id: 'h1', emoji: '📖', name: 'Lectura', goal: 25 }],
+        monthlyChecks: { '2026-11': { h1: [16, 17, 18] } }
+      };
+
+      const wInfo = App.Insights.calculateWeeklyReportData('2026-W47');
+      assert.strictEqual(wInfo.days.length, 7, 'Weekly report must cover exactly 7 days');
+      assert.strictEqual(wInfo.weekKeys[0], '2026-11-16');
+      assert.strictEqual(wInfo.weekKeys[6], '2026-11-22');
+      assert.strictEqual(wInfo.totalHours, 5.5);
+      assert.strictEqual(wInfo.prevTotalHours, 2);
+      assert.strictEqual(wInfo.deltaHours, 3.5);
+      assert.strictEqual(wInfo.habitsDone, 3);
+      assert.strictEqual(wInfo.habitMatrix.length, 1);
+
+      App.Settings.renderProfileDashboard('weekly');
+      const container = document.getElementById('insightsDashboardContainer');
+      const telemetry = document.getElementById('profileHeroTelemetry');
+      assert.ok(document.getElementById('insightsWeekSelect'), 'Weekly report must render week selector');
+      assert.strictEqual(container.querySelectorAll('.weekly-day-col').length, 7, 'Weekly report must render 7 day columns');
+      assert.ok(telemetry.innerHTML.includes('hero-telemetry-pill'), 'Profile hero must render live telemetry pills');
+      assert.ok(!container.innerHTML.includes('NaN') && !container.innerHTML.includes('undefined'), 'Weekly HTML must not contain NaN or undefined');
+
+      App.Insights.setInsightsCategory('study');
+      assert.ok(!container.innerHTML.includes('NaN') && !container.innerHTML.includes('undefined'), 'Study HTML must not contain NaN or undefined');
+
+      App.Insights.setInsightsCategory('tracker');
+      assert.ok(!container.innerHTML.includes('NaN') && !container.innerHTML.includes('undefined'), 'Tracker HTML must not contain NaN or undefined');
+
+      teardown();
     });
 
   });

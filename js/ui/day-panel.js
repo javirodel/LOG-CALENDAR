@@ -183,7 +183,8 @@ function renderNotices() {
           App.Tasks.removeCustomEvent(ev.index);
         }
       });
-      actions.append(edit, remove);
+      actions.appendChild(edit);
+      actions.appendChild(remove);
       item.appendChild(actions);
     }
     App.Constants.noticeListEl.appendChild(item);

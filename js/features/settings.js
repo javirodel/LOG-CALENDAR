@@ -1039,6 +1039,7 @@ function renderAppearanceSettings() {
 function updateStorageStatusUI() {
   if (!App.Storage || typeof App.Storage.getStorageStatus !== "function") return;
   const st = App.Storage.getStorageStatus();
+  const tx = (es, en) => (App.I18n && typeof App.I18n.text === "function" ? App.I18n.text(es, en) : es);
   const icon = document.getElementById("fsStatusIcon");
   const title = document.getElementById("fsStatusTitle");
   const desc = document.getElementById("fsStatusDesc");
@@ -1048,45 +1049,60 @@ function updateStorageStatusUI() {
 
   if (st.connected) {
     if (icon) icon.textContent = "💾";
-    if (title) title.textContent = `Carpeta en Disco: "${st.directoryName}"`;
-    if (desc) desc.textContent = "Sincronización automática activa en disco: settings.json, calendar.json, tasks.json, tracker.json y documents/.";
+    if (title) title.textContent = tx(`Carpeta en Disco: "${st.directoryName}"`, `Disk Folder: "${st.directoryName}"`);
+    if (desc) desc.textContent = tx(
+      "Sincronización automática activa en disco: settings.json, calendar.json, tasks.json, tracker.json y documents/.",
+      "Automatic disk sync active: settings.json, calendar.json, tasks.json, tracker.json, and documents/."
+    );
     if (badge) {
-      badge.textContent = "Disco Nativo";
+      badge.textContent = tx("Disco Nativo", "Native Disk");
       badge.className = "storage-status-badge badge-connected";
     }
-    if (connectBtn) connectBtn.textContent = "📂 Cambiar Carpeta";
+    if (connectBtn) {
+      connectBtn.textContent = tx("📂 Cambiar Carpeta", "📂 Change Folder");
+      connectBtn.disabled = false;
+    }
     if (disconnectBtn) disconnectBtn.style.display = "inline-flex";
   } else {
     if (icon) icon.textContent = "📁";
-    if (title) title.textContent = "Almacenamiento Local (Persistente)";
+    if (title) title.textContent = tx("Almacenamiento del Navegador (localStorage)", "Browser Storage (localStorage)");
     if (st.supported) {
-      if (desc) desc.textContent = "Conecta una carpeta local de tu disco para particionar y sincronizar tus datos en archivos físicos JSON y guardar fotos de perfil sin restricciones.";
+      if (desc) desc.textContent = tx(
+        "Conecta una carpeta local de tu disco para sincronizar tus datos en archivos físicos JSON además del almacenamiento del navegador.",
+        "Connect a local disk folder to sync your data to physical JSON files in addition to browser storage."
+      );
       if (badge) {
-        badge.textContent = "Disponible";
+        badge.textContent = tx("Disponible", "Available");
         badge.className = "storage-status-badge";
       }
       if (connectBtn) {
-        connectBtn.textContent = "📂 Conectar Carpeta Local en Disco";
+        connectBtn.textContent = tx("📂 Conectar Carpeta Local en Disco", "📂 Connect Local Disk Folder");
         connectBtn.disabled = false;
       }
     } else if (st.isLocalFileProtocol) {
-      if (desc) desc.textContent = "Tus datos se guardan con total seguridad y persistencia en localStorage sin dependencias ni exposición a la red.";
+      if (desc) desc.textContent = tx(
+        "Al abrir el archivo en local (file://), los datos se guardan solo en este navegador. Exporta una copia JSON periódica para no perderlos al cambiar o limpiar el navegador.",
+        "When opened locally (file://), data is stored only in this browser. Export a JSON backup periodically so you do not lose it if you switch or clear browsers."
+      );
       if (badge) {
-        badge.textContent = "localStorage (Seguro)";
+        badge.textContent = tx("Solo navegador", "Browser only");
         badge.className = "storage-status-badge";
       }
       if (connectBtn) {
-        connectBtn.textContent = "📂 Almacenamiento Local Seguro";
+        connectBtn.textContent = tx("📂 Carpeta en disco no disponible en file://", "📂 Disk folder unavailable over file://");
         connectBtn.disabled = true;
       }
     } else {
-      if (desc) desc.textContent = "Tu navegador actual no soporta File System Access API nativa. Los datos se persisten de forma 100% segura en localStorage.";
+      if (desc) desc.textContent = tx(
+        "Tu navegador actual no soporta sincronización directa con carpetas. Tus datos se guardan en este navegador: recuerda exportar copias en JSON.",
+        "Your current browser does not support direct folder sync. Your data is saved in this browser—remember to export JSON backups."
+      );
       if (badge) {
         badge.textContent = "localStorage";
         badge.className = "storage-status-badge";
       }
       if (connectBtn) {
-        connectBtn.textContent = "📂 No soportado en este navegador";
+        connectBtn.textContent = tx("📂 No soportado en este navegador", "📂 Not supported in this browser");
         connectBtn.disabled = true;
       }
     }
@@ -1148,6 +1164,68 @@ function renderProfileTemplateCards() {
   });
 }
 
+function renderProfileHeroTelemetry() {
+  const container = document.getElementById("profileHeroTelemetry");
+  if (!container) return;
+
+  const isEn = App.I18n?.getCurrentLanguage?.() === "en";
+  const allKeys = App.Stats?.getStatsRangeKeys ? App.Stats.getStatsRangeKeys() : Object.keys(App.State.state?.days || {}).sort();
+  let totalHours = 0;
+  let last7Hours = 0;
+  const todayKey = App.Utils?.getTodayDateKey ? App.Utils.getTodayDateKey() : "";
+  const todayDate = todayKey && App.Utils?.parseKey ? App.Utils.parseKey(todayKey) : new Date();
+  const min7dDate = new Date(todayDate);
+  min7dDate.setDate(min7dDate.getDate() - 6);
+  const min7dKey = App.Utils?.toDateKey ? App.Utils.toDateKey(min7dDate) : "";
+
+  allKeys.forEach((k) => {
+    const h = App.Stats?.getDayTotal ? App.Stats.getDayTotal(k) : 0;
+    totalHours += h;
+    if (min7dKey && k >= min7dKey && k <= todayKey) {
+      last7Hours += h;
+    }
+  });
+
+  const studyPract = App.Insights?.calculateStudyPracticalMetrics
+    ? App.Insights.calculateStudyPracticalMetrics(App.State.state)
+    : null;
+  const streakDays = studyPract?.consistency?.currentStreak
+    ?? (App.Stats?.calculateCurrentStreak ? App.Stats.calculateCurrentStreak(allKeys) : 0);
+
+  const trackerPract = App.Stats?.calculateTrackerPracticalMetrics
+    ? App.Stats.calculateTrackerPracticalMetrics(App.State.state)
+    : null;
+  const habitsPct = trackerPract?.balance?.balanceScore ?? 0;
+  const hasHabits = (App.State.state?.routineTracker?.habits || []).length > 0;
+
+  const fmtTime = (h) => App.Utils?.formatTime ? App.Utils.formatTime(h) : `${Math.round(h * 10) / 10} h`;
+
+  container.innerHTML = `
+    <span class="hero-telemetry-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+      <span>${isEn ? "Total" : "Total"}</span>
+      <span class="hero-telemetry-value">${fmtTime(totalHours)}</span>
+    </span>
+    <span class="hero-telemetry-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.5 4-2 6-2 9a4 4 0 0 0 8 0c0-2.5-1.5-4.5-3-6 .2 1.8-.8 3-2 3.5C13.5 6.5 13 4 12 2z"/></svg>
+      <span>${isEn ? "Streak" : "Racha"}</span>
+      <span class="hero-telemetry-value">${streakDays}${isEn ? "d" : " d"}</span>
+    </span>
+    <span class="hero-telemetry-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>${isEn ? "Last 7d" : "Últimos 7d"}</span>
+      <span class="hero-telemetry-value">${fmtTime(last7Hours)}</span>
+    </span>
+    ${hasHabits ? `
+      <span class="hero-telemetry-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>${isEn ? "Habits" : "Hábitos"}</span>
+        <span class="hero-telemetry-value">${Math.round(habitsPct)}%</span>
+      </span>
+    ` : ""}
+  `;
+}
+
 function renderProfileDashboard(targetSubTab = "identity") {
   const activeId = App.Storage.getActiveProfileId();
   const profilesList = App.Storage.getProfilesList();
@@ -1172,9 +1250,10 @@ function renderProfileDashboard(targetSubTab = "identity") {
   if (App.Constants.profileTitleEl) App.Constants.profileTitleEl.value = currentProfile.name;
   if (App.Constants.profileAccentEl) App.Constants.profileAccentEl.value = App.State.state?.settings?.profile?.accentColor || "#0f766e";
 
-  // 2. Avatar Display
+  // 2. Avatar Display & Hero Telemetry
   updateHeroProfileAvatar();
   updateDockProfileAvatar();
+  renderProfileHeroTelemetry();
 
   // 3. Active profile dropdown
   const activeSelect = document.getElementById("profileActiveSelect");
@@ -1757,9 +1836,9 @@ function renderProfileDashboard(targetSubTab = "identity") {
 
   if (targetSubTab === "wrapped") {
     showDockLevel("wrapped");
-  } else if (targetSubTab === "stats" || targetSubTab === "study" || targetSubTab === "tracker") {
+  } else if (targetSubTab === "stats" || targetSubTab === "study" || targetSubTab === "weekly" || targetSubTab === "tracker") {
     showDockLevel("stats");
-    const statsCat = targetSubTab === "tracker" ? "tracker" : "study";
+    const statsCat = targetSubTab === "tracker" ? "tracker" : (targetSubTab === "weekly" ? "weekly" : "study");
     document.querySelectorAll("[data-stats-nav]").forEach(b => {
       const match = b.getAttribute("data-stats-nav") === statsCat;
       b.classList.toggle("active", match);
